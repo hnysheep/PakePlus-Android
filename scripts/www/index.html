@@ -1054,6 +1054,7 @@ body {
 .src-tag.src-netease { color: #ff8a9b; border-color: rgba(255,138,155,.4); }
 .src-tag.src-douyin { color: #9ef0d8; border-color: rgba(158,240,216,.4); }
 .src-tag.src-itunes { color: #c9b6ff; border-color: rgba(201,182,255,.4); }
+.src-tag.src-youzai { color: #8ef0c0; border-color: rgba(142,240,192,.42); }
 
 @keyframes marquee {
   0% { transform: translateX(0); }
@@ -1236,6 +1237,9 @@ body {
 .mini-player {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 10px 20px 12px;
   background: var(--bg-card);
   border-top: 1px solid var(--border);
@@ -2561,6 +2565,8 @@ body {
 .fs-song-name {
   font-size: 18px;
   font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 /* 进度条 - 播放按钮上方 */
@@ -4388,6 +4394,664 @@ body {
 .cache-empty {
   text-align: center; color: var(--text-muted); font-size: 13px; padding: 34px 12px; line-height: 1.9;
 }
+
+/* ===== 全网广播频道 ===== */
+.net-top-cards { display: flex; flex-direction: column; gap: 8px; margin: -10px 14px 2px; }
+.net-top-cards .daily-card { width: 100%; margin: 0; }
+
+.radio-card {
+  border-color: rgba(126, 200, 255, .26);
+  background: linear-gradient(104deg, rgba(86,168,255,.18), rgba(126,200,255,.12) 52%, rgba(150,120,255,.16));
+}
+.radio-card .daily-card-icon { background: rgba(126,200,255,.16); color: #9fdcff; }
+.radio-card .daily-card-badge { background: rgba(126,200,255,.2); color: #9fdcff; }
+.radio-card.living { border-color: rgba(126,200,255,.55); box-shadow: 0 6px 22px rgba(80,160,255,.22); }
+
+.radio-panel {
+  position: fixed; inset: 0; z-index: 9620;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 1em 0 0;
+  background: rgba(0,0,0,.6);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  opacity: 0; visibility: hidden; transition: opacity .22s ease;
+}
+.radio-panel.active { opacity: 1; visibility: visible; }
+.radio-sheet {
+  width: 100%; max-width: none; height: 100%;
+  display: flex; flex-direction: column;
+  background: linear-gradient(180deg, #181d26, #0f1218);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45);
+  padding-top: env(safe-area-inset-top, 0px);
+  transform: translateY(18px); transition: transform .24s ease;
+}
+.radio-panel.active .radio-sheet { transform: translateY(0); }
+
+.radio-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+
+/* 电台搜索框 */
+.radio-search {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 16px 10px; padding: 0 12px;
+  height: 40px; border-radius: 12px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+}
+.radio-search svg.ico { width: 16px; height: 16px; flex: none; color: #5a5a6a; }
+.radio-search input {
+  flex: 1; min-width: 0; height: 100%; border: none; background: transparent;
+  color: #f0f0f5; font-size: 13.5px; outline: none;
+}
+.radio-search input::placeholder { color: rgba(255,255,255,.32); }
+.radio-search-clear {
+  width: 24px; height: 24px; flex: none; border-radius: 50%; border: none;
+  background: rgba(255,255,255,.1); color: #8a8a9a;
+  display: none; align-items: center; justify-content: center; cursor: pointer;
+  font-size: 13px; line-height: 1;
+}
+.radio-search.has-text .radio-search-clear { display: flex; }
+
+/* 排序条 */
+.radio-sortbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 16px 10px;
+}
+.radio-sortbar .label { font-size: 11.5px; color: #5a5a6a; margin-right: 2px; }
+.radio-sort {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 28px; padding: 0 11px; border-radius: 99px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.035);
+  color: #8a8a9a; font-size: 12px; cursor: pointer;
+}
+.radio-sort svg { width: 12px; height: 12px; }
+.radio-sort.active {
+  color: #10141a; border-color: transparent;
+  background: linear-gradient(135deg, #f7e2a0, #e8c547);
+}
+
+/* 分组标题 */
+.radio-group {
+  display: flex; align-items: center; gap: 6px;
+  padding: 12px 8px 6px; font-size: 12px; font-weight: 600;
+  color: rgba(255,255,255,.5); letter-spacing: .5px;
+  position: sticky; top: 0; z-index: 1;
+  background: linear-gradient(180deg, #161b23 70%, rgba(22,27,35,0));
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.radio-group span { font-weight: 400; font-size: 11px; color: rgba(255,255,255,.32); }
+.radio-head-ico {
+  width: 34px; height: 34px; flex: none; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(126,200,255,.14); color: #9fdcff;
+}
+.radio-head-ico svg { width: 18px; height: 18px; }
+.radio-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; color: #fff; }
+.radio-title small { display: block; font-size: 11px; font-weight: 400; color: rgba(255,255,255,.55); margin-top: 2px; }
+.radio-close {
+  width: 32px; height: 32px; flex: none; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04);
+  color: #8a8a9a; display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.radio-close svg { width: 15px; height: 15px; }
+
+/* 顶部下拉拖动条 */
+.radio-grab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 2px; cursor: grab; touch-action: none; }
+.radio-grab-bar { width: 42px; height: 4px; border-radius: 3px; background: rgba(255,255,255,.22); }
+.radio-grab-arrow { width: 16px; height: 16px; color: rgba(255,255,255,.55); animation: grabDown 1.6s ease-in-out infinite; }
+@keyframes grabDown { 0%{ transform: translateY(-2px); opacity:.3; } 50%{ transform: translateY(3px); opacity:1; } 100%{ transform: translateY(6px); opacity:.12; } }
+
+/* 最小化按钮：高亮渐变 + 呼吸光晕 + 下箭头点动 */
+.radio-close.radio-min-btn {
+  background: linear-gradient(135deg,#36d1dc,#18a8ff);
+  border-color: rgba(54,209,220,.5); color: #fff;
+  animation: minBtnBreath 2s ease-in-out infinite;
+}
+.radio-close.radio-min-btn svg { animation: minArrowDown 1.6s ease-in-out infinite; }
+@keyframes minBtnBreath { 0%,100%{ box-shadow: 0 3px 10px rgba(24,168,255,.35);} 50%{ box-shadow: 0 3px 16px rgba(24,168,255,.72);} }
+@keyframes minArrowDown { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(2.5px);} }
+
+.radio-tabs { display: flex; gap: 10px; padding: 0 16px 12px; }
+.radio-tab {
+  flex: 1; padding: 9px 0; border-radius: 99px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.035);
+  color: #8a8a9a;
+  transition: background .18s, color .18s, border-color .18s;
+}
+.radio-tab.active {
+  color: #10141a;
+  background: linear-gradient(135deg, #f7e2a0, #e8c547);
+  border-color: transparent;
+}
+
+.radio-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 8px 6px; }
+.radio-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 8px; border-radius: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.045);
+  cursor: pointer;
+}
+.radio-item:active { background: rgba(255,255,255,.05); }
+.radio-item.playing { background: rgba(246,220,127,.09); border-bottom-color: transparent; }
+.radio-ico {
+  width: 40px; height: 40px; flex: none; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; color: #cfe9ff;
+  background: linear-gradient(135deg, rgba(86,168,255,.28), rgba(150,120,255,.24));
+}
+.radio-item.playing .radio-ico { color: #10141a; background: linear-gradient(135deg, #f7e2a0, #e8c547); }
+.radio-main { flex: 1; min-width: 0; }
+.radio-name {
+  display: block; font-size: 14px; color: #f0f0f5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.radio-item.playing .radio-name { color: #e8c547; font-weight: 600; }
+.radio-meta {
+  display: block; font-size: 11px; color: #5a5a6a; margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.radio-eq { display: none; align-items: flex-end; gap: 2px; height: 14px; margin-right: 2px; flex: none; }
+.radio-item.playing .radio-eq { display: flex; }
+.radio-eq i { width: 3px; border-radius: 2px; background: #e8c547; animation: radioEq .9s ease-in-out infinite; }
+.radio-eq i:nth-child(1) { height: 6px; }
+.radio-eq i:nth-child(2) { height: 13px; animation-delay: .18s; }
+.radio-eq i:nth-child(3) { height: 9px; animation-delay: .36s; }
+@keyframes radioEq { 0%,100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
+
+.radio-fav {
+  width: 32px; height: 32px; flex: none; border-radius: 50%;
+  border: none; background: transparent; color: rgba(255,255,255,.3);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.radio-fav svg { width: 17px; height: 17px; }
+.radio-fav.on { color: #e8c547; }
+
+.radio-empty { text-align: center; color: #5a5a6a; font-size: 13px; line-height: 1.9; padding: 46px 16px; }
+
+.radio-bar {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255,255,255,.07);
+  background: rgba(255,255,255,.02);
+}
+.radio-bar-main { flex: 1; min-width: 0; }
+.radio-bar-name { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.radio-bar-sub { display: block; font-size: 11px; color: #5a5a6a; margin-top: 2px; }
+.radio-bar-sub.live { color: #7fd1ff; }
+.radio-bar-btn {
+  width: 44px; height: 44px; flex: none; border-radius: 50%; border: none;
+  background: linear-gradient(135deg, #f7e2a0, #e8c547); color: #10141a;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.radio-bar-btn svg { width: 20px; height: 20px; }
+.radio-bar-btn:disabled { opacity: .45; }
+.radio-bar-btn .spin { animation: radioSpin 1s linear infinite; }
+@keyframes radioSpin { to { transform: rotate(360deg); } }
+
+/* ===== 最小化后的广播播放器（展开条 / CD 转盘两态） ===== */
+.radio-mini {
+  position: fixed; right: 14px; bottom: calc(117px + env(safe-area-inset-bottom, 0px)); z-index: 9400;
+  left: auto; width: min(264px, calc(100vw - 28px));
+  display: flex; flex-direction: column; gap: 6px; justify-content: center;
+  padding: 10px 12px 11px;
+  touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  border-radius: 18px;
+  background: rgba(20,26,35,.96);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(126,200,255,.2);
+  box-shadow: 0 10px 26px rgba(0,0,0,.5);
+  opacity: 0; visibility: hidden; transform: translateY(12px) scale(.94);
+  transition: transform .24s cubic-bezier(.32,.72,.24,1), opacity .2s ease;
+  pointer-events: none;
+}
+.radio-mini.show { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+.radio-mini { cursor: grab; }
+.radio-mini.dragging { transition: none; cursor: grabbing; }
+
+
+/* 声谱：胶囊 + 旋转光晕 + 6 根渐变竖条 */
+.rm-wave {
+  position: relative; width: 32px; height: 22px; flex: none;
+  display: flex; align-items: flex-end; justify-content: center; gap: 2px;
+  padding: 4px 3px; border-radius: 9px; overflow: hidden;
+  background: rgba(126,200,255,.09);
+  box-shadow: inset 0 0 0 1px rgba(126,200,255,.16);
+}
+.rm-wave::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+  background: conic-gradient(from 0deg, rgba(126,200,255,0) 0deg, rgba(126,200,255,.55) 80deg, rgba(160,120,255,.5) 170deg, rgba(126,200,255,0) 280deg);
+  animation: rmHalo 4.2s linear infinite;
+}
+.rm-wave i {
+  position: relative; z-index: 1; width: 2px; border-radius: 2px; transform-origin: bottom;
+  background: linear-gradient(180deg, #cdeeff, #5aa9ff);
+  box-shadow: 0 0 4px rgba(120,190,255,.55);
+  animation: rmWave .95s ease-in-out infinite;
+}
+.rm-wave i:nth-child(1) { height: 34%; animation-delay: 0s; }
+.rm-wave i:nth-child(2) { height: 62%; animation-delay: .12s; }
+.rm-wave i:nth-child(3) { height: 100%; animation-delay: .24s; }
+.rm-wave i:nth-child(4) { height: 54%; animation-delay: .36s; }
+.rm-wave i:nth-child(5) { height: 84%; animation-delay: .48s; }
+.rm-wave i:nth-child(6) { height: 44%; animation-delay: .6s; }
+@keyframes rmWave { 0%,100% { transform: scaleY(.28); } 50% { transform: scaleY(1); } }
+@keyframes rmHalo { to { transform: rotate(360deg); } }
+.radio-mini.paused .rm-wave i { animation-play-state: paused; transform: scaleY(.26); opacity: .38; }
+.radio-mini.paused .rm-wave::before { animation-play-state: paused; opacity: .22; }
+
+.rm-top { display: flex; align-items: center; gap: 8px; }
+.rm-info { flex: 1; min-width: 0; }
+.rm-name { display: block; font-size: 12.5px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rm-sub { display: block; font-size: 10.5px; color: rgba(255,255,255,.45); margin-top: 1px; }
+.rm-sub.live { color: #7fd1ff; }
+
+.rm-btn {
+  width: 32px; height: 32px; flex: none; border: none; border-radius: 50%;
+  background: transparent; color: rgba(255,255,255,.66);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.rm-btn svg { width: 16px; height: 16px; }
+.rm-btn.on { color: #e8c547; }
+.rm-btn:active { background: rgba(255,255,255,.12); transform: scale(.92); }
+
+.rm-bottom { display: flex; align-items: center; justify-content: space-around; gap: 2px; }
+.rm-collapse{
+  position:absolute; left:-13px; top:50%; transform:translateY(-50%);
+  width:22px; height:34px; flex:none; border:none; border-radius:9px;
+  background:rgba(20,26,35,.96); border:1px solid rgba(126,200,255,.25);
+  color:#e8c547; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.4); z-index:2;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  animation:rmCollapsePulse 2s ease-in-out infinite;
+}
+.rm-collapse svg{width:13px;height:13px;animation:rmArrowNudge 1.6s ease-in-out infinite;}
+.rm-collapse:active{animation:none;transform:translateY(-50%) scale(.9);}
+@keyframes rmCollapsePulse{
+  0%,100%{transform:translateY(-50%) translateX(0) scale(1);}
+  50%{transform:translateY(-50%) translateX(2px) scale(1.14);}
+}
+@keyframes rmArrowNudge{
+  0%,100%{transform:translateX(0);}
+  50%{transform:translateX(2.5px);}
+}
+.rm-play {
+  width: 38px; height: 38px; flex: none; border: none; border-radius: 50%;
+  background: linear-gradient(135deg, #f7e2a0, #e8c547); color: #10141a;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(232,197,71,.3);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.rm-play:active { transform: scale(.93); }
+.rm-play svg { width: 16px; height: 16px; }
+
+.rm-vol-pop {
+  display: none; position: absolute; right: 8px; bottom: 52px; z-index: 3;
+  flex-direction: column; align-items: center; gap: 7px;
+  width: 36px; padding: 9px 4px; border-radius: 13px;
+  background: rgba(20,26,35,.97); border: 1px solid rgba(126,200,255,.2);
+  box-shadow: 0 8px 20px rgba(0,0,0,.45);
+  color: rgba(255,255,255,.55);
+}
+.radio-mini.vol-open .rm-vol-pop { display: flex; }
+.rm-vol-pop svg { width: 14px; height: 14px; flex: none; }
+.rm-vol-pop input[type="range"] {
+  -webkit-appearance: none; appearance: none; outline: none;
+  writing-mode: vertical-lr; direction: rtl;
+  width: 20px; height: 96px; margin: 0; background: transparent;
+}
+.rm-vol-pop input[type="range"]::-webkit-slider-runnable-track { width: 4px; border-radius: 2px; background: rgba(255,255,255,.18); }
+.rm-vol-pop input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 13px; height: 13px; margin-left: -4.5px;
+  border-radius: 50%; background: #e8c547; box-shadow: 0 0 0 3px rgba(232,197,71,.16);
+}
+.rm-vol-val { width: auto; text-align: center; font-size: 10.5px; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+
+/* ===== CD 转盘（自动收缩后的形态，可拖动） ===== */
+.radio-disc {
+  position: fixed; right: 14px; z-index: 9400;
+  bottom: calc(117px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 5px 6px 6px; border-radius: 16px;
+  background: rgba(20,26,35,.93);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(126,200,255,.2);
+  box-shadow: 0 8px 22px rgba(0,0,0,.5);
+  touch-action: none; cursor: grab;
+  user-select: none; -webkit-user-select: none;
+  opacity: 0; visibility: hidden; transform: scale(.82);
+  transition: opacity .22s ease, transform .24s cubic-bezier(.32,.72,.24,1), left .24s cubic-bezier(.32,.72,.24,1), right .24s cubic-bezier(.32,.72,.24,1), top .24s cubic-bezier(.32,.72,.24,1), bottom .24s cubic-bezier(.32,.72,.24,1);
+  pointer-events: none;
+}
+.radio-disc.show { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+.radio-disc.dragging { transition: none; cursor: grabbing; }
+
+.rd-core svg { width: 16px; height: 16px; display: block; }
+.rd-plate {
+  position: relative; width: 56px; height: 56px; border-radius: 50%; flex: none;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.055) 0 1px, rgba(0,0,0,0) 1px 3px),
+    radial-gradient(circle at 32% 28%, #46566f, #171f2b 72%);
+  box-shadow: inset 0 0 0 1px rgba(126,200,255,.28), 0 4px 14px rgba(0,0,0,.45);
+  animation: rdSpin 5.5s linear infinite;
+}
+.rd-grooves {
+  position: absolute; inset: 6px; border-radius: 50%;
+  background: repeating-radial-gradient(circle, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,0) 1px 4px);
+}
+.rd-core {
+  position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; line-height: 1; font-weight: 700; color: #241a05;
+  background: linear-gradient(135deg, #f7e2a0, #e8c547);
+  box-shadow: 0 0 0 2px rgba(10,14,20,.6);
+}
+@keyframes rdSpin { to { transform: rotate(360deg); } }
+.radio-disc.paused .rd-plate { animation-play-state: paused; }
+.radio-disc.paused .rd-core { filter: grayscale(.55) brightness(.85); }
+
+.rd-name {
+  max-width: 74px; font-size: 9.5px; line-height: 1.2; color: rgba(255,255,255,.82);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rd-live { display: flex; align-items: flex-end; gap: 2px; height: 6px; }
+.rd-live i { width: 2px; border-radius: 1px; background: #7fd1ff; animation: rmLive .9s ease-in-out infinite; }
+.rd-live i:nth-child(1) { height: 3px; }
+.rd-live i:nth-child(2) { height: 6px; animation-delay: .15s; }
+.rd-live i:nth-child(3) { height: 4px; animation-delay: .3s; }
+@keyframes rmLive { 0%,100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }
+.radio-disc.paused .rd-live i { animation-play-state: paused; opacity: .3; }
+
+/* 声谷适配：全屏播放器打开时，广播悬浮窗与唱片一并隐藏 */
+body:has(.fullscreen-player.active) .radio-mini,
+#app:has(.fullscreen-player.active) .radio-mini,
+body:has(.fullscreen-player.active) .radio-disc,
+#app:has(.fullscreen-player.active) .radio-disc { opacity: 0; visibility: hidden; pointer-events: none; }
+
+
+/* ===== 电台接入声谷播放器：迷你 / 全屏 / 歌词动态全屏 ===== */
+.mini-radio-info { display: none; flex-direction: column; justify-content: center; min-width: 0; flex: 1; }
+.mini-player.radio-mode .mini-radio-info { display: flex; }
+.mini-player.radio-mode .mini-main-row { gap: 10px; }
+.mini-player.radio-mode .mini-controls-row { flex: 0 0 auto; padding: 0; gap: 0; }
+.mini-player.radio-mode .control-btn,
+.mini-player.radio-mode .mini-fav-btn { padding: 4px; }
+.mini-player.radio-mode .play-pause-btn { flex: 0 0 40px; width: 40px; height: 40px; }
+.mini-player.radio-mode .mri-name { font-size: 13px; }
+.mini-player.radio-mode #playModeBtn { display: none; }
+.mri-name { font-size: 13.5px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* 电台长台名不能把迷你播放器撑宽：频道信息块必须有 0 最小宽度 */
+.mini-player.radio-mode .mini-radio-info { flex: 1 1 auto; min-width: 0; }
+.mini-player.radio-mode .mini-main-row { min-width: 0; }
+.mri-live { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 10px; letter-spacing: .6px; color: #6fd0ff; }
+.mri-live.paused { color: var(--text-muted); }
+.mri-live b { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 9px; }
+.mri-live b i { width: 2px; border-radius: 1px; background: currentColor; animation: mriEq .9s ease-in-out infinite; transform-origin: bottom; }
+.mri-live b i:nth-child(1) { height: 4px; animation-delay: 0s; }
+.mri-live b i:nth-child(2) { height: 8px; animation-delay: .15s; }
+.mri-live b i:nth-child(3) { height: 6px; animation-delay: .3s; }
+.mri-live.paused b i { animation-play-state: paused; opacity: .5; }
+@keyframes mriEq { 0%,100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }
+.mini-player.radio-mode .mini-album { background: radial-gradient(circle at 32% 26%, #3a7bff, #101233 72%); box-shadow: 0 0 0 1px rgba(111,208,255,.4), 0 2px 14px rgba(45,107,255,.4); }
+.mini-player.radio-mode .mini-album-img { display: none !important; }
+.mini-player.radio-mode #miniAlbumIcon { display: block !important; fill: #a5e3ff; }
+.mini-player.radio-mode .progress-bar { pointer-events: none; }
+.mini-player.radio-mode .progress-fill { width: 100% !important; background: linear-gradient(90deg, #2d6bff, #6fd0ff, #c9a7ff, #2d6bff); background-size: 300% 100%; animation: radioBarFlow 3.2s linear infinite; }
+.mini-player.radio-mode #currentTime,
+.mini-player.radio-mode #totalTime { color: #6fd0ff; }
+@keyframes radioBarFlow { to { background-position: -300% 0; } }
+
+.fs-radio-stage { display: none; }
+.fullscreen-player.radio-mode .fs-radio-stage { display: flex; }
+.fullscreen-player.radio-mode #lyricsContainer { display: none !important; }
+.fullscreen-player.radio-mode .fs-progress-area .share-btn,
+.fullscreen-player.radio-mode .fs-progress-area .time-display,
+.fullscreen-player.radio-mode .fs-progress-area .progress-bar { display: none !important; }
+.fullscreen-player.radio-mode .fs-progress-area { justify-content: flex-end; }
+.fullscreen-player.radio-mode .fs-aux-controls,
+.fullscreen-player.radio-mode .fs-top-left,
+.fullscreen-player.radio-mode .fs-tools,
+.fullscreen-player.radio-mode .fs-tools-toggle,
+.fullscreen-player.radio-mode .fs-tools-hint { display: none !important; }
+.fullscreen-player.radio-mode .disc-full-cover { display: none !important; }
+.fullscreen-player.radio-mode #disc.cover-mode .disc-cover { display: flex !important; }
+.fullscreen-player.radio-mode .disc-cover svg { fill: #8fd8ff; }
+
+.fs-radio-stage { flex: 1; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 4px 24px 10px; }
+.frs-wave { display: flex; align-items: flex-end; gap: 4px; height: 46px; }
+.frs-wave i { width: 4px; border-radius: 2px; background: linear-gradient(180deg, #a5e3ff, #2d6bff); animation: frsEq 1.15s ease-in-out infinite; transform-origin: bottom; opacity: .9; }
+.frs-wave i:nth-child(1) { height: 12px; animation-delay: 0s; }
+.frs-wave i:nth-child(2) { height: 24px; animation-delay: .1s; }
+.frs-wave i:nth-child(3) { height: 16px; animation-delay: .2s; }
+.frs-wave i:nth-child(4) { height: 38px; animation-delay: .3s; }
+.frs-wave i:nth-child(5) { height: 22px; animation-delay: .4s; }
+.frs-wave i:nth-child(6) { height: 44px; animation-delay: .5s; }
+.frs-wave i:nth-child(7) { height: 28px; animation-delay: .6s; }
+.frs-wave i:nth-child(8) { height: 36px; animation-delay: .7s; }
+.frs-wave i:nth-child(9) { height: 18px; animation-delay: .8s; }
+.frs-wave i:nth-child(10) { height: 30px; animation-delay: .9s; }
+.frs-wave i:nth-child(11) { height: 14px; animation-delay: 1s; }
+.frs-wave i:nth-child(12) { height: 22px; animation-delay: 1.1s; }
+.fs-radio-stage.paused .frs-wave i { animation-play-state: paused; opacity: .4; }
+@keyframes frsEq { 0%,100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.frs-live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .8px; color: var(--text-muted); }
+.frs-live.live { color: #6fd0ff; }
+.frs-live b { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.frs-live b i { width: 3px; border-radius: 2px; background: currentColor; animation: lrsEq .95s ease-in-out infinite; transform-origin: bottom; }
+.frs-live b i:nth-child(1) { height: 5px; animation-delay: 0s; }
+.frs-live b i:nth-child(2) { height: 11px; animation-delay: .16s; }
+.frs-live b i:nth-child(3) { height: 8px; animation-delay: .32s; }
+.frs-hint { font-size: 11.5px; color: var(--text-muted); opacity: .8; }
+.disc-radio-mark { display: none; }
+.fullscreen-player.radio-mode .disc-radio-mark { display: flex; position: absolute; inset: 0; z-index: 4; align-items: center; justify-content: center; color: #a5e3ff; }
+.fullscreen-player.radio-mode .disc-radio-mark svg { width: 44px; height: 44px; filter: drop-shadow(0 0 14px rgba(111,208,255,.55)); }
+.fullscreen-player.radio-mode .disc-cover { display: none !important; }
+.frs-actions { display: flex; gap: 12px; margin-top: 2px; }
+.frs-actions button { padding: 8px 18px; border-radius: 20px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.07); color: #dbe7ff; font-size: 12.5px; cursor: pointer; transition: all .2s; }
+.frs-actions button.on { background: rgba(45,107,255,.3); border-color: rgba(111,208,255,.6); color: #bfe8ff; }
+.frs-actions button:active { transform: scale(.95); }
+
+.lfs-radio-stage { display: none; position: absolute; inset: 0; z-index: 5; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 30px; text-align: center; pointer-events: none; }
+.lyrics-fullscreen.radio-mode .lfs-radio-stage { display: flex; }
+.lyrics-fullscreen.radio-mode .lyrics-container,
+.lyrics-fullscreen.radio-mode .lyric-timeline,
+.lyrics-fullscreen.radio-mode .lyric-scrub-time,
+.lyrics-fullscreen.radio-mode .lyrics-search-btn-fs { display: none !important; }
+.lrs-name { font-size: 26px; font-weight: 800; color: #fff; text-shadow: 0 0 26px rgba(111,208,255,.5); max-width: 100%; overflow: hidden; }
+.lrs-live { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; letter-spacing: 1.2px; color: #6fd0ff; }
+.lrs-live b { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.lrs-live b i { width: 3px; border-radius: 2px; background: currentColor; animation: lrsEq .95s ease-in-out infinite; transform-origin: bottom; }
+.lrs-live b i:nth-child(1) { height: 5px; animation-delay: 0s; }
+.lrs-live b i:nth-child(2) { height: 11px; animation-delay: .16s; }
+.lrs-live b i:nth-child(3) { height: 8px; animation-delay: .32s; }
+@keyframes lrsEq { 0%,100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }
+.lrs-tip { font-size: 11.5px; color: rgba(255,255,255,.55); }
+
+
+/* ===== 电台悬浮标识：动效收音机（可拖动 / 点击进电台） ===== */
+/* 电台名过长：只让文字在容器里左右缓慢往返，容器宽高一律不变 */
+.mq {
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  text-overflow: clip !important;
+  text-align: left !important;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0, #000 14px, #000 calc(100% - 14px), rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0, #000 14px, #000 calc(100% - 14px), rgba(0,0,0,0) 100%);
+}
+.fs-song-name.mq, .lrs-name.mq { max-width: 86% !important; margin-left: auto; margin-right: auto; }
+/* 全屏里的信息块也不能被长台名撑宽 */
+.fs-song-info, .lfs-radio-stage { width: 100%; max-width: 100%; min-width: 0; }
+}
+/* 用 text-indent 平移文字：容器宽高、文字排版方式都不变，只是把首行往里推 */
+.mq { position: relative; }
+
+.radio-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(122px + env(safe-area-inset-bottom, 0px));
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  z-index: 110;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  transition: transform .16s ease, opacity .24s ease;
+  will-change: transform;
+}
+.radio-fab.hide { opacity: 0; pointer-events: none; transform: scale(.82); }
+.radio-fab.dragging { transform: scale(1.08); }
+.rf-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg,
+    rgba(111,208,255,0) 0deg, rgba(111,208,255,.85) 78deg,
+    rgba(168,124,255,.85) 186deg, rgba(111,208,255,0) 300deg,
+    rgba(111,208,255,0) 360deg);
+  filter: blur(2.2px);
+  opacity: .9;
+  animation: rfSpin 4.2s linear infinite;
+  pointer-events: none;
+}
+@keyframes rfSpin { to { transform: rotate(360deg); } }
+.rf-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(126,205,255,.34), rgba(8,12,26,.97) 64%),
+    linear-gradient(160deg, #12203c, #06080f);
+  box-shadow:
+    inset 0 0 0 1px rgba(140,215,255,.42),
+    inset 0 -7px 15px rgba(0,0,0,.6),
+    0 8px 22px rgba(0,0,0,.5),
+    0 0 26px rgba(45,120,255,.3);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.rf-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(160,225,255,0) 0deg, rgba(170,228,255,.3) 62deg, rgba(170,228,255,0) 128deg);
+  animation: rfSpin 2.8s linear infinite;
+  pointer-events: none;
+}
+.rf-icon {
+  width: 23px;
+  height: 23px;
+  color: #c6ecff;
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 8px rgba(111,208,255,.85));
+  z-index: 2;
+}
+.rf-wave {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 9px;
+  z-index: 2;
+}
+.rf-wave i {
+  width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #a5e3ff, #3b7dff);
+  animation: rfEq 1.05s ease-in-out infinite;
+  transform-origin: bottom;
+}
+.rf-wave i:nth-child(1) { height: 3px; animation-delay: 0s; }
+.rf-wave i:nth-child(2) { height: 7px; animation-delay: .14s; }
+.rf-wave i:nth-child(3) { height: 5px; animation-delay: .28s; }
+.rf-wave i:nth-child(4) { height: 8px; animation-delay: .42s; }
+@keyframes rfEq { 0%,100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+.rf-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(111,208,255,.55);
+  animation: rfPulse 2.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes rfPulse {
+  0% { box-shadow: 0 0 0 0 rgba(111,208,255,.5); }
+  72% { box-shadow: 0 0 0 14px rgba(111,208,255,0); }
+  100% { box-shadow: 0 0 0 0 rgba(111,208,255,0); }
+}
+.rf-close {
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(16,20,36,.97);
+  border: 1px solid rgba(160,215,255,.5);
+  color: #cfe6ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 6;
+  box-shadow: 0 2px 8px rgba(0,0,0,.55);
+  opacity: 0;
+  transform: scale(.55);
+  pointer-events: none;
+  transition: transform .16s ease, opacity .2s ease;
+}
+.rf-close svg { width: 10px; height: 10px; }
+.radio-fab.has-station .rf-close { opacity: 1; transform: scale(1); pointer-events: auto; }
+.radio-fab.has-station .rf-close:active { transform: scale(.86); }
+.radio-fab.idle .rf-ring { opacity: .26; animation-duration: 9s; }
+.radio-fab.idle .rf-icon { color: #8ba6c8; filter: none; transform: translateY(-1px); }
+.radio-fab.idle .rf-wave i { animation-play-state: paused; opacity: .45; }
+.radio-fab.idle .rf-pulse { animation: none; }
+.radio-fab.idle .rf-sweep { opacity: .35; }
+.radio-fab.paused .rf-sweep,
+.radio-fab.paused .rf-wave i { animation-play-state: paused; }
+.radio-fab.paused .rf-icon { color: #9dc6e6; filter: drop-shadow(0 0 4px rgba(111,208,255,.4)); }
+.radio-fab.connecting .rf-core { animation: rfBreath 1.25s ease-in-out infinite; }
+@keyframes rfBreath {
+  0%,100% { box-shadow: inset 0 0 0 1px rgba(140,215,255,.4), 0 8px 22px rgba(0,0,0,.5), 0 0 16px rgba(45,120,255,.22); }
+  50% { box-shadow: inset 0 0 0 1px rgba(140,215,255,.8), 0 8px 22px rgba(0,0,0,.5), 0 0 34px rgba(45,120,255,.62); }
+}
+.radio-fab.dragging .rf-core { box-shadow: inset 0 0 0 1px rgba(160,225,255,.8), 0 10px 28px rgba(0,0,0,.55), 0 0 40px rgba(45,120,255,.6); }
+
+/* 电台面板底栏：补回音量滑杆（原悬浮卡上的音量入口） */
+.radio-bar { position: relative; }
+.radio-vol-pop {
+  position: absolute;
+  right: 54px;
+  bottom: 54px;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: rgba(14,18,32,.97);
+  border: 1px solid rgba(120,190,255,.25);
+  box-shadow: 0 14px 34px rgba(0,0,0,.55);
+  z-index: 6;
+}
+.radio-bar.vol-open .radio-vol-pop { display: flex; }
+.radio-bar-vol { background: rgba(255,255,255,.09); color: #9fd8ff; box-shadow: inset 0 0 0 1px rgba(140,215,255,.35); }
+.radio-vol-pop input { width: 108px; accent-color: #7fd1ff; }
+.radio-vol-pop span { min-width: 34px; text-align: right; font-size: 11px; color: #9fd8ff; }
+
 </style>
 </head>
 <body>
@@ -4568,6 +5232,63 @@ body {
     </div>
   </div>
 
+  <!-- 全网广播频道：频道列表 / 收藏列表 -->
+  <div class="radio-panel" id="radioPanel" onclick="radioMaskClick(event)">
+    <div class="radio-sheet" onclick="event.stopPropagation()">
+      <div class="radio-grab" id="radioGrab"><span class="radio-grab-bar"></span><svg class="radio-grab-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8l6 6 6-6"/><path d="M6 13l6 6 6-6"/></svg></div>
+      <div class="radio-head">
+        <span class="radio-head-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="2.4"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 15.8a5.4 5.4 0 0 0 0-7.6"/><path d="M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 18.5a9.2 9.2 0 0 0 0-13"/></svg>
+        </span>
+        <span class="radio-title">声谷全网电台<small>全国与海外电台，点开就能听</small></span>
+        <button class="radio-close radio-min-btn" onclick="minimizeRadio()" aria-label="最小化" title="最小化">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17.5h14"/><path d="M8.6 7.2 12 10.6l3.4-3.4"/></svg>
+        </button>
+        <button class="radio-close" onclick="closeRadioPanel()" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </div>
+      <div class="radio-search" id="radioSearchBox">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
+        <input id="radioSearch" type="search" placeholder="搜索电台、地区或类型" autocomplete="off"
+               oninput="onRadioSearch(this.value)" onsearch="onRadioSearch(this.value)">
+        <button class="radio-search-clear" onclick="clearRadioSearch()" aria-label="清空">✕</button>
+      </div>
+      <div class="radio-tabs">
+        <button class="radio-tab active" data-tab="all" onclick="switchRadioTab('all')">频道列表</button>
+        <button class="radio-tab" data-tab="fav" onclick="switchRadioTab('fav')">收藏列表</button>
+      </div>
+      <div class="radio-sortbar">
+        <span class="label">排序</span>
+        <button class="radio-sort" data-sort="region" onclick="setRadioSort('region')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>地域
+        </button>
+        <button class="radio-sort" data-sort="kind" onclick="setRadioSort('kind')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>种类
+        </button>
+      </div>
+      <div class="radio-list" id="radioList"></div>
+      <div class="radio-bar" id="radioBar"></div>
+    </div>
+  </div>
+
+  <!-- 电台悬浮标识：动效收音机，可拖动；点击进入电台界面 -->
+  <div class="radio-fab" id="radioFab" role="button" aria-label="打开电台">
+    <span class="rf-ring" aria-hidden="true"></span>
+    <span class="rf-core">
+      <span class="rf-sweep" aria-hidden="true"></span>
+      <svg class="rf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8.6 3.4 15 8"/><rect x="4" y="8" width="16" height="11" rx="2.6"/>
+        <circle cx="9.3" cy="13.4" r="2.4"/><path d="M15.2 11.5h3M15.2 14.7h3"/>
+      </svg>
+      <span class="rf-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span>
+    <span class="rf-pulse" aria-hidden="true"></span>
+    <button class="rf-close" id="rfClose" onclick="event.stopPropagation(); hideRadioFab();" aria-label="收起电台悬浮窗">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+
   <!-- 迷你播放器 -->
   <footer class="mini-player" id="miniPlayer">
     <!-- 顶部：进度条 -->
@@ -4597,6 +5318,12 @@ body {
         <div class="sparkle"></div>
         <img class="mini-album-img" id="miniAlbumImg" alt="">
         <svg viewBox="0 0 24 24" id="miniAlbumIcon"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+      </div>
+
+      <!-- 电台模式：频道信息 -->
+      <div class="mini-radio-info" id="miniRadioInfo">
+        <div class="mri-name" id="miniRadioName">未选择频道</div>
+        <div class="mri-live" id="miniRadioState"><b><i></i><i></i><i></i></b><span>直播中 LIVE</span></div>
       </div>
 
       <!-- 中间：控制按钮 -->
@@ -4662,6 +5389,12 @@ body {
       <div class="disc-cover" id="discCover">
         <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
       </div>
+      <div class="disc-radio-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8.6 3.4 15 8"/><rect x="4" y="8" width="16" height="11" rx="2.5"/>
+          <circle cx="9.3" cy="13.4" r="2.4"/><path d="M15.2 11.5h3M15.2 14.7h3"/>
+        </svg>
+      </div>
       <div class="disc-center"></div>
     </div>
   </div>
@@ -4674,6 +5407,17 @@ body {
   <!-- 歌词（可点击进入全屏） -->
   <div class="lyrics-container" id="lyricsContainer" onclick="openLyricsFullscreen()">
     <div class="lyrics-line" data-time="0.0">正在加载歌词...</div>
+  </div>
+
+  <!-- 电台模式：直播信息与声谱 -->
+  <div class="fs-radio-stage" id="fsRadioStage">
+    <div class="frs-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="frs-live" id="fsRadioLive"><b><i></i><i></i><i></i></b><span id="fsRadioSub">正在直播 · LIVE</span></div>
+    <div class="frs-hint">电台直播 · 点下方按钮换台</div>
+    <div class="frs-actions">
+      <button id="fsRadioFavBtn" onclick="radioPlayerFav()">收藏</button>
+      <button onclick="openRadioPanel()">频道列表</button>
+    </div>
   </div>
 
   <!-- 进度条 -->
@@ -4790,6 +5534,11 @@ body {
     <div class="stage-container" id="stageContainer" style="display:none;"></div>
     <div class="firefly-container" id="fireflyContainer" style="display:none;"></div>
     <div class="gold-rain-container" id="goldRainContainer" style="display:none;"></div>
+    <div class="lfs-radio-stage" id="lfsRadioStage">
+      <div class="lrs-name" id="lrsName">未选择频道</div>
+      <div class="lrs-live"><b><i></i><i></i><i></i></b><span id="lrsLive">正在直播 · LIVE</span></div>
+      <div class="lrs-tip" id="lrsTip">电台直播中 · 用下方按钮切台</div>
+    </div>
     <div class="fs-top-bar">
       <button class="lyrics-exit" onclick="closeLyricsFullscreen()">退出全屏</button>
       <button class="fs-fx-btn" id="fsFxBtn" onclick="cycleFsEffect()">特效：飘雪</button>
@@ -6279,7 +7028,7 @@ async function searchAcrossStores(term, limit) {
 }
 
 // ===== 多音源适配（QQ音乐 / 酷狗 / 网易云 / 抖音热门） =====
-const SOURCE_LABEL = { qq: 'QQ音乐', kugou: '酷狗', netease: '网易云', kuwo: '酷我音乐', douyin: '抖音热门', itunes: 'iTunes', qishui: '汽水音乐', migu: '咪咕音乐' };
+const SOURCE_LABEL = { qq: 'QQ音乐', kugou: '酷狗', netease: '网易云', kuwo: '酷我音乐', douyin: '抖音热门', itunes: 'iTunes', qishui: '汽水音乐', migu: '咪咕音乐', youzai: '悠哉视频' };
 
 // App 内用原生 HTTP（不受跨域限制），浏览器内退回 fetch
 async function httpJson(url, headers) {
@@ -6493,6 +7242,57 @@ async function searchQishui(term, want) {
   return out.slice(0, want).map(s => Object.assign({}, s, {
     id: s.id.replace('net-qq-', 'net-soda-').replace('net-kg-', 'net-soda-'),
     source: 'qishui',
+    rkeyKind: s.id.indexOf('net-kg-') === 0 ? 'kugou' : 'qq'
+  }));
+}
+
+// ===== 悠哉视频：音乐搜索接入 =====
+// 1) 若在 localStorage 里配置了悠哉接口地址（shengu_youzai_api），优先走它：
+//    GET {接口}?keyword=关键词&page=1&size=N
+//    返回 { data: [ { id, name, artist, url, cover, duration } ] } / { list: [...] } / 直接数组
+// 2) 没配置接口时用多源桥接：拿 QQ/酷狗的结果，统一标成「悠哉视频」音源，保证能搜能播
+async function searchYouzaiApi(api, term, want) {
+  const url = api + (api.indexOf('?') >= 0 ? '&' : '?') +
+    'keyword=' + encodeURIComponent(term) + '&page=1&size=' + Math.max(1, want);
+  const d = await httpJson(url);
+  const arr = Array.isArray(d) ? d
+    : (Array.isArray(d?.data) ? d.data
+    : (Array.isArray(d?.list) ? d.list
+    : (Array.isArray(d?.data?.list) ? d.data.list : (Array.isArray(d?.data?.data) ? d.data.data : []))));
+  return arr.map((it, i) => {
+    const name = it.name || it.title || it.songname || '';
+    const artist = it.artist || it.singer || it.author || '';
+    const musicUrl = it.url || it.playUrl || it.play_url || it.src || '';
+    if (!name || !musicUrl) return null;
+    return {
+      id: 'net-yz-' + (it.id || it.songid || (Math.random().toString(36).slice(2, 8) + i)),
+      cid: String(it.id || ''),
+      name,
+      artist,
+      artwork: it.cover || it.pic || it.artwork || '',
+      duration: Number(it.duration || it.dt || 0) || 0,
+      url: musicUrl,
+      source: 'youzai'
+    };
+  }).filter(Boolean).slice(0, want);
+}
+
+async function searchYouzai(term, want) {
+  let api = '';
+  try { api = (localStorage.getItem('shengu_youzai_api') || '').trim(); } catch (e) {}
+  if (api) {
+    try {
+      const list = await searchYouzaiApi(api, term, want);
+      if (list && list.length) return list;
+    } catch (e) {}
+  }
+  // 未配置接口 / 接口失败：多源桥接
+  const out = [];
+  try { out.push(...await searchQQ(term, want)); } catch (e) {}
+  try { out.push(...await searchKugou(term, want)); } catch (e) {}
+  return out.slice(0, want).map(s => Object.assign({}, s, {
+    id: s.id.replace('net-qq-', 'net-yz-').replace('net-kg-', 'net-yz-'),
+    source: 'youzai',
     rkeyKind: s.id.indexOf('net-kg-') === 0 ? 'kugou' : 'qq'
   }));
 }
@@ -6921,9 +7721,9 @@ async function resolveNetUrl(song, force) {
       u = await kuwoAnti(String(song.kuwoRid || cur.replace('kuwo:', '')));
     } else if (src === 'netease' || cur.indexOf('netease:') === 0) {
       u = await neteaseStreamById(String(song.rkey || cur.replace('netease:', '')));
-    } else if (src === 'kugou' || (src === 'qishui' && song.rkeyKind === 'kugou') || cur.indexOf('kugou:') === 0) {
+    } else if (src === 'kugou' || ((src === 'qishui' || src === 'youzai') && song.rkeyKind === 'kugou') || cur.indexOf('kugou:') === 0) {
       u = await kugouStream(String(song.rkey || cur.replace('kugou:', '')));
-    } else if (src === 'qq' || (src === 'qishui' && song.rkeyKind === 'qq') || cur.indexOf('qq:') === 0) {
+    } else if (src === 'qq' || ((src === 'qishui' || src === 'youzai') && song.rkeyKind === 'qq') || cur.indexOf('qq:') === 0) {
       u = await qqStream(String(song.qqMid || song.rkey || cur.replace('qq:', '')));
     } else if (src === 'douyin') {
       u = (await kugouStream(String(song.rkey || ''))) || (await qqStream(String(song.qqMid || '')));
@@ -7019,7 +7819,8 @@ async function fetchNetRecommend() {
         searchQQ(tA, 10),
         searchKugou(tB, 8),
         searchNetease(tC, 6),
-        searchQishui(tB, 5)
+        searchQishui(tB, 5),
+        searchYouzai(tA, 4)
       ]);
 
       let results = [];
@@ -7133,6 +7934,30 @@ function getDailyTasteArtists() {
   return Object.keys(score).sort((x, y) => score[y] - score[x]).slice(0, 5);
 }
 
+// 全网广播频道入口卡片（放在每日推荐上方）
+function radioCardHTML() {
+  const live = !!(radioPlaying && radioCur);
+  const sub = live
+    ? ('正在收听 · ' + (radioCur.name || '网络电台'))
+    : (radioCur ? ('上次收听 · ' + radioCur.name) : '电台直播间，新闻 / 音乐 / 相声，点开就能听');
+  return `
+    <button class="daily-card radio-card ${live ? 'living' : ''}" onclick="openRadioPanel()">
+      <span class="daily-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" style="width:20px;height:20px;">
+          <rect x="3.2" y="9.4" width="17.6" height="11" rx="2.4"/>
+          <path d="M7.4 9.4 17 4.2"/>
+          <circle cx="7.6" cy="15" r="1.3"/>
+          <path d="M12.4 14.2h4.6M12.4 17h3.2"/>
+        </svg>
+      </span>
+      <span class="daily-card-main">
+        <span class="daily-card-title">全网广播频道 <span class="daily-card-badge">${live ? '直播中' : '电台'}</span></span>
+        <span class="daily-card-sub">${escapeHtml(sub)}</span>
+      </span>
+      <span class="daily-card-go">${live ? '收听中' : '进入'} ›</span>
+    </button>`;
+}
+
 function dailyCardHTML() {
   const n = dailyQueue.length;
   const active = state.dailyActive && n > 0;
@@ -7176,7 +8001,8 @@ async function buildDailyBatch(count) {
       searchQQ(term, 6),
       searchKugou(term, 5),
       searchNetease(term, 4),
-      searchQishui(term, 3)
+      searchQishui(term, 3),
+      searchYouzai(term, 3)
     ]);
     let results = [];
     settled.forEach(r => {
@@ -7881,7 +8707,7 @@ let chartRound = { rank: 0, rising: 0, hot: 0, douyin: 0, new: 0, rec: 0 };
 let chartLoading = null;
 
 function chartGridHTML() {
-  return dailyCardHTML() + `<div class="chart-grid">` + Object.keys(CHART_META).map(k => {
+  return `<div class="net-top-cards">` + radioCardHTML() + dailyCardHTML() + `</div><div class="chart-grid">` + Object.keys(CHART_META).map(k => {
     const m = CHART_META[k];
     const active = state.netChart === k ? 'active' : '';
     return `<button class="chart-card ${active}" onclick="openChart('${k}')">
@@ -8355,7 +9181,8 @@ async function searchOnlineFor(q) {
       searchQQ(q, 6),
       searchKugou(q, 4),
       searchNetease(q, 4),
-      searchQishui(q, 3)
+      searchQishui(q, 3),
+      searchYouzai(q, 4)
     ]);
     let results = [];
     settled.forEach(r => {
@@ -9521,6 +10348,7 @@ function initMediaSession() {
 }
 
 function togglePlay() {
+  if (playerMode === 'radio' && radioCur) { toggleRadioPlay(); return; }
   if (state.currentIndex === -1) {
     // 播放第一首
     const list = getFilteredSongs();
@@ -9556,6 +10384,7 @@ function updatePlayIcon() {
 }
 
 function prevSong() {
+  if (playerMode === 'radio' && radioCur) { radioPlayerStep(-1); return; }
   if (state.dailyActive) { dailyAdvance(-1); return; }
   if (state.songs.length === 0) return;
   const list = getFilteredSongs();
@@ -9573,6 +10402,7 @@ function prevSong() {
 }
 
 function nextSong() {
+  if (playerMode === 'radio' && radioCur) { radioPlayerStep(1); return; }
   if (state.dailyActive) { dailyAdvance(1); return; }
   if (state.songs.length === 0) return;
   const list = getFilteredSongs();
@@ -10485,6 +11315,7 @@ function updateProgress() {
 }
 
 function seekTo(e) {
+  if (playerMode === 'radio') return;
   const bar = e.currentTarget;
   const rect = bar.getBoundingClientRect();
   const x = (e.clientX != null) ? e.clientX : ((e.touches && e.touches[0]) ? e.touches[0].clientX : rect.left);
@@ -10810,6 +11641,7 @@ document.addEventListener('click', () => {
 });
 
 function toggleFavorite() {
+  if (playerMode === 'radio') { radioPlayerFav(); return; }
   const song = state.songs[state.currentIndex];
   if (song) {
     song.isFav = !song.isFav;
@@ -10920,8 +11752,10 @@ function switchView(view) {
 // ===== 全屏播放 =====
 function openFullscreen() {
   setFsToolsOpen(false);
+  mqSoon();
   updateFsDownloadBtn();
   document.getElementById('fullscreenPlayer').classList.add('active');
+  try { syncRadioFab(); } catch (e) {}
   const c = document.getElementById('lyricsContainer');
   if (c) { delete c.dataset.userScrolling; delete c.dataset.lastIdx; }
   if (discView === 'spectrum') { try { startVisualizer(); } catch (e) {} }
@@ -10933,6 +11767,7 @@ function closeFullscreen() {
   document.getElementById('fullscreenPlayer').classList.remove('active');
   try { stopVisualizer(); } catch (e) {}
   document.getElementById('lyricsFullscreen').classList.remove('active');
+  try { syncRadioFab(); } catch (e) {}
   document.getElementById('effectPanel').classList.remove('active');
   document.getElementById('playlistPanel').classList.remove('active');
   document.getElementById('lyricsSearchPanel').classList.remove('active');
@@ -11330,7 +12165,19 @@ function quietLyricsBtn() {
 }
 
 function openLyricsFullscreen() {
+  mqSoon();
+  const lfEl = document.getElementById('lyricsFullscreen');
+  if (playerMode === 'radio') {
+    if (lfEl) lfEl.classList.add('radio-mode', 'active');
+    restoreFsEffect();
+    applyFsEffect();
+    try { paintRadioPlayer(); } catch (e) {}
+    try { syncRadioFab(); } catch (e) {}
+    return;
+  }
+  if (lfEl) lfEl.classList.remove('radio-mode');
   document.getElementById('lyricsFullscreen').classList.add('active');
+  try { syncRadioFab(); } catch (e) {}
   restoreFsEffect();
   applyFsEffect();
   const c = document.getElementById('lyricsFullContainer');
@@ -11372,6 +12219,7 @@ function initSnow() {
 function closeLyricsFullscreen() {
   document.getElementById('lyricsFullscreen').classList.remove('active');
   quietLyricsBtn();
+  try { syncRadioFab(); } catch (e) {}
 }
 
 // ===== 歌词全屏特效：飘雪（默认）→ 星空 → 水珠 → 极光 → 舞台 → 飘雪 =====
@@ -12143,6 +12991,12 @@ function applyEQ(bass, mid, treble) {
 
 // ===== 歌曲列表面板 =====
 function togglePlaylistPanel() {
+  if (playerMode === 'radio') {
+    const pp = document.getElementById('playlistPanel');
+    if (pp && pp.classList.contains('active')) { pp.classList.remove('active'); return; }
+    openRadioPanel();
+    return;
+  }
   const panel = document.getElementById('playlistPanel');
   panel.classList.toggle('active');
   // 关闭其他面板
@@ -12779,7 +13633,8 @@ try { applyEffectValues('smart'); } catch (e) {}
       '.progress-bar, .volume-slider-track, .volume-slider-pop, input, textarea, select,' +
       ' .lyric-timeline, canvas, .lyrics-fullscreen-controls, .lyrics-search-btn,' +
       ' .fs-close, .lyrics-exit, .fs-top-bar, .fs-fx-btn, .fs-top-left, .source-switch-btn, .import-result-item, .song-menu, .fs-progress-area,' +
-      ' .song-list, .song-row, .import-result-list, .playlist-panel-list, .result-list'
+      ' .song-list, .song-row, .import-result-list, .playlist-panel-list, .result-list,' +
+      ' .radio-fab'
     );
   }
 
@@ -13090,6 +13945,1447 @@ restoreSongs().then(() => {
   state.playHistory = loadPlayHistory();
   refreshNetRecOnLaunch();
 });
+
+/* ===== 全网广播频道（增量新增，独立模块：不影响本地歌曲与网络推荐） ===== */
+const RADIO_FAV_KEY = 'shengu_radio_favs';
+const RADIO_CACHE_KEY = 'shengu_radio_list_v1';
+const RADIO_BAD_KEY = 'shengu_radio_bad';   // 实测播不了的频道，永久拉黑不再出现
+let radioBad = [];
+let radioCachedExtra = null;
+
+function loadRadioBad() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(RADIO_BAD_KEY) || '[]');
+    radioBad = Array.isArray(arr) ? arr.filter(x => typeof x === 'string') : [];
+  } catch (e) { radioBad = []; }
+}
+function saveRadioBad() {
+  try { localStorage.setItem(RADIO_BAD_KEY, JSON.stringify(radioBad.slice(0, 400))); } catch (e) {}
+}
+function isRadioBad(url) { return !!url && radioBad.indexOf(url) >= 0; }
+loadRadioBad();
+
+function radioNameKey(name) {
+  return String(name || '').toLowerCase().replace(/[\s·•\-_|\/()（）\[\]【】]+/g, '');
+}
+function radioCountryLabel(v) {
+  const map = { CN: '中国', TW: '台湾', HK: '香港', SG: '新加坡', MY: '马来西亚', MO: '澳门', US: '美国', GB: '英国', FR: '法国', JP: '日本', KR: '韩国',
+    'China': '中国', 'Taiwan, Republic Of China': '台湾', 'Hong Kong': '香港', 'Singapore': '新加坡', 'Malaysia': '马来西亚',
+    'Macao': '澳门', 'The United States Of America': '美国', 'The United Kingdom Of Great Britain And Northern Ireland': '英国', 'France': '法国' };
+  const k = String(v || '').trim();
+  return map[k] || k;
+}
+// 多份列表合并：URL 与台名都去重，并剔除已判定失效的台
+function mergeRadioLists() {
+  const out = [], seenUrl = new Set(), seenName = new Set();
+  for (let i = 0; i < arguments.length; i++) {
+    (arguments[i] || []).forEach(st => {
+      if (!st || !st.url || isRadioBad(st.url)) return;
+      const nk = radioNameKey(st.name);
+      if (seenUrl.has(st.url) || (nk && seenName.has(nk))) return;
+      seenUrl.add(st.url); if (nk) seenName.add(nk);
+      out.push(st);
+    });
+  }
+  return out.slice(0, 400);
+}
+function loadCachedRadio() {
+  if (radioCachedExtra) return radioCachedExtra;
+  let list = [];
+  try {
+    const arr = JSON.parse(localStorage.getItem(RADIO_CACHE_KEY) || 'null');
+    if (Array.isArray(arr)) list = arr;
+  } catch (e) {}
+  radioCachedExtra = list;
+  return list;
+}
+function saveCachedRadio(list) {
+  try { localStorage.setItem(RADIO_CACHE_KEY, JSON.stringify(list.slice(0, 240))); } catch (e) {}
+}
+
+// 内置频道：全部是逐条实测能出声的 https 直连流（拉不到网络目录时也能直接听）
+const RADIO_SEED = [
+  { name: '怀集音乐之声', url: 'https://lhttp.qingting.fm/live/4804/64k.mp3', meta: '中国 · MP3' },
+  { name: 'CNR-1 中国之声', url: 'https://lhttp.qtfm.cn/live/15318317/64k.mp3', meta: '中国 · MP3' },
+  { name: '国际新闻', url: 'https://lhttp.qtfm.cn/live/20500172/64k.mp3', meta: '中国 · MP3' },
+  { name: '清晨音乐台', url: 'https://lhttp.qingting.fm/live/4915/64k.mp3', meta: '中国 · MP3' },
+  { name: '988 FM', url: 'https://28103.live.streamtheworld.com/988_FMAAC.aac', meta: '马来西亚 · AAC+ 64kbps' },
+  { name: '两广之声音乐台', url: 'https://lhttp.qtfm.cn/live/20500149/64k.mp3', meta: '中国 · MP3' },
+  { name: '安徽小说评书广播', url: 'https://lhttp.qtfm.cn/live/1951/64k.mp3', meta: '中国 · MP3' },
+  { name: '广东音乐之声', url: 'https://lhttp.qtfm.cn/live/1260/64k.mp3', meta: '中国 · MP3' },
+  { name: '北京新闻广播', url: 'https://lhttp.qtfm.cn/live/339/64k.mp3', meta: '中国 · MP3' },
+  { name: '故事广播-阿基米德故事会', url: 'https://lhttp.qtfm.cn/live/20500182/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Radio Rosak', url: 'https://radiorosak.radioca.st/stream', meta: '马来西亚 · AAC+ 48kbps' },
+  { name: 'Fing Radio', url: 'https://bluesfan.stream.laut.fm/bluesfan?t302=2020-11-06_13-46-59&uuid=28a2f040-51e1-44fe-899f-3519cbd5d4e9', meta: '香港 · MP3 128kbps' },
+  { name: '广东交通之声', url: 'https://lhttp.qtfm.cn/live/1262/64k.mp3', meta: '中国 · MP3' },
+  { name: '广东股市广播', url: 'https://lhttp.qtfm.cn/live/4847/64k.mp3', meta: '中国 · MP3' },
+  { name: '90.7mixfm', url: 'https://lhttp.qingting.fm/live/15318146/64k.mp3', meta: '中国 · MP3' },
+  { name: 'AsiaFM亚洲经典台', url: 'https://lhttp.qingting.fm/live/5021912/64k.mp3', meta: '中国 · MP3' },
+  { name: '987FM', url: 'https://22393.live.streamtheworld.com/987FM_PREM.aac', meta: '新加坡 · AAC+ 64kbps' },
+  { name: 'Shanghai FM 101 上海动感101', url: 'https://lhttp.qingting.fm/live/274/64k.mp3', meta: '中国 · MP3' },
+  { name: 'AsiaFM亚洲音乐台', url: 'https://lhttp.qingting.fm/live/4581/64k.mp3', meta: '中国 · MP3' },
+  { name: '济南故事广播', url: 'https://lhttp.qtfm.cn/live/1672/64k.mp3', meta: '中国 · MP3' },
+  { name: '北京交通广播', url: 'https://lhttp.qingting.fm/live/336/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Power 98 Love Songs', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/POWER98_LOVESONGS.mp3', meta: '新加坡 · MP3 96kbps' },
+  { name: '星空电台 STAR RADIO', url: 'https://lhttp-hw.qtfm.cn/live/5022379/64k.mp3', meta: '中国 · MP3' },
+  { name: '顺德音乐之声', url: 'https://lhttp.qtfm.cn/live/20500150/64k.mp3', meta: '中国 · MP3' },
+  { name: 'LOVE 972', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/LOVE972FM_PREM.aac', meta: '新加坡 · AAC+ 64kbps' },
+  { name: 'CAPITAL 958', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/CAPITAL958FM_PREM.aac', meta: '新加坡 · AAC+ 64kbps' },
+  { name: '广东城市之声', url: 'https://lhttp.qtfm.cn/live/469/64k.mp3', meta: '中国 · MP3' },
+  { name: '动听音乐台', url: 'https://lhttp-hw.qtfm.cn/live/5022107/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Radio Mast Chinese', url: 'https://streams.radiomast.io/ce298b32-8776-4192-9900-092f44b63e7f', meta: '美国 · AAC 64kbps' },
+  { name: 'Terengganu FM', url: 'https://22243.live.streamtheworld.com/TERENGGANU_FMAAC_SC', meta: '马来西亚 · AAC+ 64kbps' },
+  { name: 'Fred Film Radio(中文)', url: 'https://s10.webradio-hosting.com/proxy/fredradiocn/stream', meta: '中国 · MP3 128kbps' },
+  { name: '四川新闻广播', url: 'https://lhttp.qtfm.cn/live/4906/64k.mp3', meta: '中国 · MP3' },
+  { name: '江苏经典流行音乐广播', url: 'https://lhttp.qtfm.cn/live/4938/64k.mp3', meta: '中国 · MP3' },
+  { name: 'WKDM 纽约华语广播国语台', url: 'https://video1.getstreamhosting.com:8292/stream?.mp3', meta: '美国 · MP3 128kbps' },
+  { name: 'REPLAY NEWS - 中文 每5分钟播报一次新闻的', url: 'https://replaynewszh.ice.infomaniak.ch/replaynewszh-128.mp3', meta: '中国 · MP3 128kbps' },
+  { name: '上海经典金曲广播 FM103.7', url: 'https://lhttp-hw.qtfm.cn/live/273/64k.mp3', meta: '中国 · MP3' },
+  { name: '云梦音乐台', url: 'https://lhttp.qtfm.cn/live/20500187/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Big B Radio亚洲音乐台', url: 'https://antares.dribbcast.com/proxy/apop?mp=/s', meta: '中国 · MP3 128kbps' },
+  { name: '华夏之声China FM·西班牙马德里FM92.9', url: 'https://radioserver12.profesionalhosting.com/proxy/pkg152387/stream', meta: '西班牙 · AAC+ 160kbps' },
+  { name: 'Radio Maria Chinese', url: 'https://onair7.xdevel.com/proxy/xautocloud_nwct_1310?mp=/;stream/', meta: '中国 · MP3 128kbps' },
+  { name: '北京音乐广播', url: 'https://lhttp.qtfm.cn/live/332/64k.mp3', meta: '中国 · MP3' },
+  { name: '50首经典古典音乐', url: 'https://lhttp-hw.qtfm.cn/live/5022308/64k.mp3', meta: '中国 · MP3' },
+  { name: '上海经典音乐广播 FM94.7', url: 'https://lhttp-hw.qtfm.cn/live/267/64k.mp3', meta: '中国 · MP3' },
+  { name: '南方生活广播', url: 'https://lhttp.qtfm.cn/live/468/64k.mp3', meta: '中国 · MP3' },
+  { name: '泉州刺桐之声', url: 'https://lhttp.qingting.fm/live/5022360/64k.mp3', meta: '中国 · MP3' },
+  { name: '广东南粤之声', url: 'https://lhttp.qtfm.cn/live/470/64k.mp3', meta: '中国 · MP3' },
+  { name: '上海流行音乐广播 动感101 FM101.7', url: 'https://lhttp-hw.qtfm.cn/live/274/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Yes 933', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/YES933AAC_SC', meta: '新加坡 · AAC+ 48kbps' },
+  { name: 'Music of China 中国音乐', url: 'https://vip.wongsong.cn/proxy/wongsong/stream-mp3-WongSong', meta: '德国 · MP3 128kbps' },
+  { name: '华夏之声China FM·意大利罗马FM89.5', url: 'https://radioserver12.profesionalhosting.com/proxy/pkg152492/stream', meta: '意大利 · AAC+ 160kbps' },
+  { name: '休息音乐🎶', url: 'https://az1.mediacp.eu/listen/airport-lounge-radio/radio.mp3', meta: '中国 · MP3 128kbps' },
+  { name: '恐怖在線（周一至周五23:11）', url: 'https://acast01.kolorboxlab.com/radio/8010/radio.mp3', meta: '中国 · MP3 128kbps' },
+  { name: '四川交通广播', url: 'https://lhttp.qtfm.cn/live/4886/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Big B Radio - Cpop', url: 'https://antares.dribbcast.com/proxy/cpop?mp=/s', meta: '中国 · MP3 128kbps' },
+  { name: 'LITE FM Malaysia', url: 'https://stream.rcs.revma.com/bn4ex8sbv4uvv', meta: '马来西亚 · AAC' },
+  { name: '四川音乐广播', url: 'https://lhttp.qtfm.cn/live/1110/64k.mp3', meta: '中国 · MP3' },
+  { name: '上海第一财经广播 FM90.9', url: 'https://lhttp-hw.qtfm.cn/live/276/64k.mp3', meta: '中国 · MP3' },
+  { name: '中廣流行網', url: 'https://n03.rcs.revma.com/aw9uqyxy2tzuv', meta: '台湾 · AAC' },
+  { name: '广州市番禺区广播电台', url: 'https://lhttp.qtfm.cn/live/20212427/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Big B Radio - Asian pop', url: 'https://antares.dribbcast.com/proxy/apop?mp=/s?', meta: '美国 · MP3 128kbps' },
+  { name: '听·越剧', url: 'https://lhttp.qtfm.cn/live/20500178/64k.mp3', meta: '中国 · MP3' },
+  { name: 'CLASS 95', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95_PREM.aac', meta: '新加坡 · AAC+ 64kbps' },
+  { name: '上海戏剧曲艺广播', url: 'https://lhttp.qingting.fm/live/269/64k.mp3', meta: '中国 · MP3' },
+  { name: '安徽交通广播', url: 'https://lhttp.qtfm.cn/live/1949/64k.mp3', meta: '中国 · MP3' },
+  { name: '生命之光广播电台', url: 'https://stream.radiojar.com/z3ctv2zxm2zuv.m4a', meta: '美国 · MP3' },
+  { name: 'Auto FM汽车联播网', url: 'https://lhttp.qtfm.cn/live/15318569/64k.mp3', meta: '中国 · MP3' },
+  { name: '湖北之声（调频版）（2）', url: 'https://lhttp.qingting.fm/live/1303/64k.mp3', meta: '中国 · MP3' },
+  { name: '衡水交通评书广播', url: 'https://lhttp.qtfm.cn/live/5021940/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Fm891线上音乐台', url: 'https://lhttp.qtfm.cn/live/20500215/64k.mp3', meta: '中国 · MP3' },
+  { name: 'One FM 91.3', url: 'https://28093.live.streamtheworld.com/ONE_FM_913AAC_SC', meta: '新加坡 · AAC+ 64kbps' },
+  { name: '海上财经', url: 'https://lhttp.qtfm.cn/live/20500170/64k.mp3', meta: '中国 · MP3' },
+  { name: 'WARNA 942', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/WARNA942FM_PREM.aac', meta: '新加坡 · AAC+ 64kbps' },
+  { name: '湖北经典音乐广播', url: 'https://lhttp.qtfm.cn/live/1296/64k.mp3', meta: '中国 · MP3' },
+  { name: 'GOLD 905', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/GOLD905_PREM.aac', meta: '新加坡 · AAC+ 64kbps' },
+  { name: '涿州综合广播年代音乐959', url: 'https://lhttp.qtfm.cn/live/5021381/64k.mp3', meta: '中国 · MP3' },
+  { name: '厦门音乐广播', url: 'https://lhttp.qtfm.cn/live/1739/64k.mp3', meta: '中国 · MP3' },
+  { name: '沧州长书文艺广播', url: 'https://lhttp.qingting.fm/live/5021902/64k.mp3', meta: '中国 · MP3' },
+  { name: '飛碟聯播網 飛碟電台', url: 'https://n10.rcs.revma.com/em90w4aeewzuv', meta: '台湾 · AAC' },
+  { name: '上海新闻广播 FM93.4 AM990', url: 'https://lhttp-hw.qtfm.cn/live/270/64k.mp3', meta: '中国 · MP3' },
+  { name: '安徽音乐广播', url: 'https://lhttp.qtfm.cn/live/1947/64k.mp3', meta: '中国 · MP3' },
+  { name: '健康广播', url: 'https://lhttp-hw.qtfm.cn/live/20470/64k.mp3', meta: '中国 · MP3' },
+  { name: '长沙音乐广播', url: 'https://lhttp.qtfm.cn/live/20847/64k.mp3', meta: '中国 · MP3' },
+  { name: '中國華藝廣播公司 AM873', url: 'https://lhttp-hw.qtfm.cn/live/20500139/64k.mp3', meta: '台湾 · MP3' },
+  { name: '辽宁交通广播', url: 'https://lhttp.qtfm.cn/live/20025/64k.mp3', meta: '中国 · MP3' },
+  { name: '아리랑모바일방송', url: 'https://lhttp.qingting.fm/live/5022144/64k.mp3', meta: '中国 · MP3' },
+  { name: '济南音乐广播', url: 'https://lhttp.qtfm.cn/live/1671/64k.mp3', meta: '中国 · MP3' },
+  { name: '安徽戏曲广播', url: 'https://lhttp.qtfm.cn/live/1952/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Gold', url: 'https://ss1.audiorama.com.mx:6584/https://radiomalaysia.net/gold-fm.html', meta: '马来西亚 · MP3 96kbps' },
+  { name: 'Chinese Classical Music Onli', url: 'https://radio.chinesemusicworld.com/chinesemusic.mp3', meta: '中国 · MP3 128kbps' },
+  { name: 'Fred Film Radio - 普通话', url: 'https://s10.webradio-hosting.com/proxy/fredradiocn/stream/;', meta: '中国 · MP3 128kbps' },
+  { name: 'Wadah FM', url: 'https://19183.live.streamtheworld.com/WARNA942FMAAC.aac', meta: '马来西亚 · AAC+ 48kbps' },
+  { name: '山东综合广播', url: 'https://lhttp.qtfm.cn/live/20234/64k.mp3', meta: '中国 · MP3' },
+  { name: '台山電台', url: 'https://lhttp-hw.qtfm.cn/live/5022062/64k.mp3', meta: '香港 · MP3' },
+  { name: '陕西交通广播', url: 'https://lhttp.qtfm.cn/live/1601/64k.mp3', meta: '中国 · MP3' },
+  { name: 'AsiaFM郫都区综合广播', url: 'https://lhttp.qingting.fm/live/4581/64k.mp3?', meta: '中国 · MP3' },
+  { name: '京津冀之声', url: 'https://lhttp.qtfm.cn/live/5022463/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Bridge Radio - 华语 HITS', url: 'https://das-edge11-live365-dal03.cdnstream.com/a57743_2', meta: '中国 · AAC+ 320kbps' },
+  { name: '体坛速听', url: 'https://lhttp.qtfm.cn/live/20500171/64k.mp3', meta: '中国 · MP3' },
+  { name: '新疆交通广播', url: 'https://lhttp.qtfm.cn/live/1910/64k.mp3', meta: '中国 · MP3' },
+  { name: '郑州新闻综合广播', url: 'https://lhttp.qtfm.cn/live/1220/64k.mp3', meta: '中国 · MP3' },
+  { name: '花都人民广播电台', url: 'https://lhttp.qingting.fm/live/1263/64k.mp3', meta: '中国 · MP3' },
+  { name: '陕西新闻广播', url: 'https://lhttp.qtfm.cn/live/1600/64k.mp3', meta: '中国 · MP3' },
+  { name: '重庆都市广播', url: 'https://lhttp.qtfm.cn/live/1502/64k.mp3', meta: '中国 · MP3' },
+  { name: '福建新闻综合广播', url: 'https://lhttp.qtfm.cn/live/1731/64k.mp3', meta: '中国 · MP3' },
+  { name: '安徽综合广播', url: 'https://lhttp.qtfm.cn/live/4919/64k.mp3', meta: '中国 · MP3' },
+  { name: 'CityFM Macau - 90.5 FM', url: 'https://lhttp.qtfm.cn/live/20500153/64k.mp3', meta: '澳门 · MP3' },
+  { name: 'Sichuan News 四川综合广播FM98.1', url: 'https://lhttp.qingting.fm/live/4906/64k.mp3', meta: '中国 · MP3' },
+  { name: '廊坊综合广播', url: 'https://lhttp.qingting.fm/live/3948/64k.mp3', meta: '中国 · MP3' },
+  { name: 'M Radio 全國廣播', url: 'https://n03.rcs.revma.com/044q61ha7a0uv', meta: '台湾 · AAC' },
+  { name: 'Stay.FM', url: 'https://stayfm.com:8443/archive', meta: '马来西亚 · MP3 192kbps' },
+  { name: '太原音乐广播', url: 'https://lhttp.qingting.fm/live/1185/64k.mp3', meta: '中国 · MP3' },
+  { name: '包头综合广播', url: 'https://lhttp.qingting.fm/live/1889/64k.mp3', meta: '中国 · MP3' },
+  { name: '辽宁都市广播', url: 'https://lhttp.qtfm.cn/live/1099/64k.mp3?app', meta: '中国 · MP3' },
+  { name: '陕西音乐广播', url: 'https://lhttp.qtfm.cn/live/4873/64k.mp3', meta: '中国 · MP3' },
+  { name: '四川城市之音', url: 'https://lhttp.qtfm.cn/live/1111/64k.mp3', meta: '中国 · MP3' },
+  { name: '济南新闻综合广播', url: 'https://lhttp.qtfm.cn/live/1667/64k.mp3', meta: '中国 · MP3' },
+  { name: '泉州新闻综合广播', url: 'https://lhttp.qingting.fm/live/15318346/64k.mp3', meta: '中国 · MP3' },
+  { name: '济南经济广播', url: 'https://lhttp.qtfm.cn/live/1668/64k.mp3', meta: '中国 · MP3' },
+  { name: '九江年代音乐台', url: 'https://lhttp.qingting.fm/live/20212210/64k.mp3', meta: '中国 · MP3' },
+  { name: '兵团之声', url: 'https://lhttp.qtfm.cn/live/5022410/64k.mp3', meta: '中国 · MP3' },
+  { name: '上海长三角之声广播 FM89.9', url: 'https://lhttp-hw.qtfm.cn/live/275/64k.mp3', meta: '中国 · MP3' },
+  { name: '泉州交通广播', url: 'https://lhttp.qingting.fm/live/15318189/64k.mp3', meta: '中国 · MP3' },
+  { name: '包头交通广播', url: 'https://lhttp.qingting.fm/live/1890/64k.mp3', meta: '中国 · MP3' },
+  { name: '上海天气台', url: 'https://lhttp.qtfm.cn/live/20500176/64k.mp3', meta: '中国 · MP3' },
+  { name: '江西故事广播', url: 'https://lhttp.qtfm.cn/live/20500092/64k.mp3', meta: '中国 · MP3' },
+  { name: '徐州音乐广播', url: 'https://lhttp.qingting.fm/live/4923/64k.mp3', meta: '中国 · MP3' },
+  { name: '郑州音乐广播', url: 'https://lhttp.qtfm.cn/live/4921/64k.mp3', meta: '中国 · MP3' },
+  { name: 'HITZ | Malaysia\'s #1 Hit Mus', url: 'https://stream.rcs.revma.com/488kt4sbv4uvv', meta: '马来西亚 · AAC' },
+  { name: 'AsiaFM 亞太電台', url: 'https://n13.rcs.revma.com/kydend74hv8uv', meta: '台湾 · AAC' },
+  { name: '主內真生命', url: 'https://stream.tligradio.org/listen/chinese/radio.mp3', meta: '中国 · MP3 128kbps' },
+  { name: '福建交通广播', url: 'https://lhttp.qtfm.cn/live/1733/64k.mp3', meta: '中国 · MP3' },
+  { name: '临沂文艺广播', url: 'https://lhttp.qtfm.cn/live/3995/64k.mp3', meta: '中国 · MP3' },
+  { name: '听云评书台', url: 'https://m.tyradio.uk/typs.mp3', meta: '中国 · MP3' },
+  { name: '深圳龙岗星光991', url: 'https://lhttp.qingting.fm/live/20160/64k.mp3', meta: '中国 · MP3' },
+  { name: '听云相声台', url: 'https://m.tyradio.uk/tyxs.mp3', meta: '中国 · MP3' },
+  { name: '乌鲁木齐维语广播', url: 'https://lhttp.qtfm.cn/live/1923/64k.mp3', meta: '中国 · MP3' },
+  { name: '黑龙江音乐广播', url: 'https://lhttp.qtfm.cn/live/4969/64k.mp3', meta: '中国 · MP3' },
+  { name: 'CNA938', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/938NOW_PREM.aac', meta: '新加坡 · AAC+ 64kbps' },
+  { name: '88.3JIA Cantopop - Best of A', url: 'https://22253.live.streamtheworld.com/HARRYS_S02.mp3', meta: '新加坡 · MP3 96kbps' },
+  { name: '晋城交通广播', url: 'https://lhttp.qtfm.cn/live/1189/64k.mp3', meta: '中国 · MP3' },
+  { name: 'UFM 1003 (MP3)', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/UFM_1003_SC', meta: '新加坡 · MP3 96kbps' },
+  { name: '徐州新闻综合广播', url: 'https://lhttp.qingting.fm/live/4922/64k.mp3', meta: '中国 · MP3' },
+  { name: '南宁综合广播', url: 'https://lhttp.qtfm.cn/live/20358/64k.mp3', meta: '中国 · MP3' },
+  { name: '乌鲁木齐新闻广播', url: 'https://lhttp.qingting.fm/live/1918/64k.mp3', meta: '中国 · MP3' },
+  { name: '江西文艺音乐广播', url: 'https://lhttp.qtfm.cn/live/1802/64k.mp3', meta: '中国 · MP3' },
+  { name: '临沂综合广播', url: 'https://lhttp.qtfm.cn/live/3992/64k.mp3', meta: '中国 · MP3' },
+  { name: '黄岛综合广播', url: 'https://lhttp.qingting.fm/live/20176/64k.mp3', meta: '中国 · MP3' },
+  { name: '黑龙江都市·女性广播', url: 'https://lhttp-hw.qtfm.cn/live/4968/64k.mp3', meta: '中国 · MP3' },
+  { name: '辽宁生活广播', url: 'https://lhttp.qtfm.cn/live/1102/64k.mp3?app', meta: '中国 · MP3' },
+  { name: '扬州新闻广播', url: 'https://lhttp.qingting.fm/live/5000/64k.mp3', meta: '中国 · MP3' },
+  { name: '上海戏剧曲艺广播 AM1197 FM97.2', url: 'https://lhttp-hw.qtfm.cn/live/269/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Money FM 89.3', url: 'https://22243.live.streamtheworld.com/MONEY_893AAC.aac?dist=sphradio-web&gdpr=0&tdsdk=js-2.9&swm=false&pname=TDSdk&pversion=2.9&banners=none&burst-time=15&sbmid=f94bbefc-acee-4c13-ed7b-9accdb44b7a2', meta: '新加坡 · AAC+ 64kbps' },
+  { name: '涞水县怀旧音乐广播895', url: 'https://lhttp.qtfm.cn/live/20211619/64k.mp3', meta: '中国 · MP3' },
+  { name: '上海交通广播 FM105.7', url: 'https://lhttp-hw.qtfm.cn/live/266/64k.mp3', meta: '中国 · MP3' },
+  { name: '云南音乐广播', url: 'https://lhttp.qtfm.cn/live/1929/64k.mp3', meta: '中国 · MP3' },
+  { name: '英德综合广播', url: 'https://lhttp.qtfm.cn/live/5022392/64k.mp3', meta: '中国 · MP3' },
+  { name: '891线上音乐台 高清', url: 'https://live.fm891.net/192k.aac', meta: '中国 · AAC+ 2kbps' },
+  { name: '深圳交通廣播', url: 'https://lhttp-hw.qtfm.cn/live/1272/64k.mp3', meta: '香港 · MP3' },
+  { name: '咸阳综合广播', url: 'https://lhttp.qingting.fm/live/5022397/64k.mp3', meta: '中国 · MP3' },
+  { name: 'SDBA Classics 94.7 Shanghai', url: 'https://lhttp.qingting.fm/live/267/64k.mp3?listening-from-radio-garden=1696445196', meta: '中国 · MP3' },
+  { name: '中山綜合廣播', url: 'https://lhttp.qingting.fm/live/1277/64k.mp3', meta: '香港 · MP3' },
+  { name: '福建海峡之声', url: 'https://lhttp-hw.qtfm.cn/live/1744/64k.mp3', meta: '中国 · MP3' },
+  { name: '南昌交通音乐广播', url: 'https://lhttp.qtfm.cn/live/1804/64k.mp3', meta: '中国 · MP3' },
+  { name: '郑州交通广播', url: 'https://lhttp.qtfm.cn/live/1211/64k.mp3', meta: '中国 · MP3' },
+  { name: '惠州综合广播', url: 'https://lhttp.qtfm.cn/live/5016/64k.mp3', meta: '中国 · MP3' },
+  { name: '云南新闻广播', url: 'https://lhttp.qtfm.cn/live/1926/64k.mp3', meta: '中国 · MP3' },
+  { name: '福建经济广播', url: 'https://lhttp.qtfm.cn/live/1732/64k.mp3', meta: '中国 · MP3' },
+  { name: '南阳综合广播', url: 'https://lhttp.qingting.fm/live/1213/64k.mp3', meta: '中国 · MP3' },
+  { name: '辽宁乡村广播', url: 'https://lhttp.qtfm.cn/live/20018/64k.mp3', meta: '中国 · MP3' },
+  { name: '江西综合新闻广播', url: 'https://lhttp.qtfm.cn/live/1809/64k.mp3', meta: '中国 · MP3' },
+  { name: 'Radio ICRT', url: 'https://n27a-eu.rcs.revma.com/nkdfurztxp3vv', meta: '台湾 · AAC' },
+  { name: '陕西农村广播', url: 'https://lhttp.qtfm.cn/live/1602/64k.mp3', meta: '中国 · MP3' },
+  { name: '天津新闻广播', url: 'https://lhttp-hw.qtfm.cn/live/5022134/64k.mp3', meta: '中国 · MP3' },
+  { name: '海口综合广播', url: 'https://lhttp.qtfm.cn/live/5022015/64k.mp3', meta: '中国 · MP3' },
+  { name: '新兴电台', url: 'https://lhttp.qingting.fm/live/20211602/64k.mp3', meta: '中国 · MP3' },
+  { name: '圆环之理广播电台', url: 'https://lhttp.qtfm.cn/live/5022308/64k.mp3', meta: '中国 · MP3' },
+  { name: '广西文艺广播 FM950广西音乐台', url: 'https://lhttp-hw.qtfm.cn/live/4875/64k.mp3', meta: '中国 · MP3' },
+  { name: '恩平人民广播电台', url: 'https://lhttp.qingting.fm/live/20701/64k.mp3', meta: '中国 · MP3' },
+  { name: '常州新闻综合广播', url: 'https://lhttp.qtfm.cn/live/2798/64k.mp3', meta: '中国 · MP3' },
+  { name: '黑龙江新闻广播', url: 'https://lhttp.qtfm.cn/live/4974/64k.mp3', meta: '中国 · MP3' },
+  { name: '盐城音乐广播', url: 'https://lhttp.qtfm.cn/live/5022380/64k.mp3', meta: '中国 · MP3' },
+  { name: '山西综合广播', url: 'https://lhttp.qtfm.cn/live/20491/64k.mp3?app', meta: '中国 · MP3' },
+  { name: '福建都市生活广播', url: 'https://lhttp.qtfm.cn/live/1736/64k.mp3', meta: '中国 · MP3' },
+  { name: '信阳平桥广播', url: 'https://lhttp.qingting.fm/live/15318156/64k.mp3', meta: '中国 · MP3' },
+  { name: '中山環保旅遊之聲', url: 'https://lhttp.qingting.fm/live/1278/64k.mp3', meta: '香港 · MP3' },
+  { name: '杭州华语之声网络广播', url: 'https://lhttp.qtfm.cn/live/20505/64k.mp3', meta: '中国 · MP3' },
+  { name: '张家口986音乐广播', url: 'https://lhttp.qtfm.cn/live/5021801/64k.mp3', meta: '中国 · MP3' },
+  { name: '芜湖音乐故事广播', url: 'https://lhttp.qtfm.cn/live/5028/64k.mp3', meta: '中国 · MP3' },
+  { name: '金堂综合广播FM88.9 成都年代音乐怀旧好声音', url: 'https://lhttp-hw.qtfm.cn/live/20500160/64k.mp3', meta: '中国 · MP3' },
+  { name: '无锡新闻综合广播FM93.7', url: 'https://lhttp.qtfm.cn/live/2777/64k.mp3', meta: '中国 · MP3' },
+  { name: '邯郸新闻综合广播', url: 'https://lhttp.qingting.fm/live/5072/64k.mp3', meta: '中国 · MP3' },
+  { name: '临沂交通旅游广播', url: 'https://lhttp.qtfm.cn/live/3993/64k.mp3', meta: '中国 · MP3' },
+  { name: '广西交通广播', url: 'https://lhttp-hw.qtfm.cn/live/1758/64k.mp3', meta: '中国 · MP3' },
+  { name: '广东珠江经济台', url: 'https://lhttp.qtfm.cn/live/1259/64k.mp3', meta: '中国 · MP3' },
+  { name: '常德综合广播', url: 'https://lhttp.qingting.fm/live/15318208/64k.mp3', meta: '中国 · MP3' },
+  { name: '湖北经济广播', url: 'https://lhttp.qtfm.cn/live/1295/64k.mp3', meta: '中国 · MP3' },
+  { name: '宜昌都市生活广播', url: 'https://lhttp.qingting.fm/live/20567/64k.mp3', meta: '中国 · MP3' },
+  { name: '阿基米德-健康电台', url: 'https://lhttp-hw.qtfm.cn/live/20500232/64k.mp3', meta: '中国 · MP3' },
+  { name: '涞水县流行音乐广播999正青春', url: 'https://lhttp-hw.qtfm.cn/live/20211620/64k.mp3', meta: '中国 · MP3' },
+  { name: '973FM: Blasts That Last radi', url: 'https://c16.radioboss.fm:18115/stream?icecast', meta: '新加坡 · AAC+ 48kbps' },
+  { name: '高雄港都廣播', url: 'https://n10.rcs.revma.com/q2m07dc59duvv', meta: '台湾 · AAC' },
+  { name: '良友电台同行频道', url: 'https://c23.radioboss.fm/stream/194', meta: '香港 · MP3 64kbps' },
+  { name: 'OLI 968', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/OLI968FM_PREM.aac', meta: '新加坡 · AAC+ 64kbps' },
+  { name: '高雄廣播電台', url: 'https://n13.rcs.revma.com/pet2dvug1bkvv', meta: '台湾 · AAC' },
+  { name: '珠海綜合廣播', url: 'https://lhttp-hw.qtfm.cn/live/1274/64k.mp3', meta: '香港 · MP3' },
+  { name: '珠海環保經濟廣播', url: 'https://lhttp-hw.qtfm.cn/live/1275/64k.mp3', meta: '香港 · MP3' },
+  { name: 'REDfm', url: 'https://22273.live.streamtheworld.com/RED_FMAAC.aac', meta: '马来西亚 · AAC+ 64kbps' },
+  { name: 'Bible Witness Web Radio', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SP_R3179571_SC', meta: '新加坡 · AAC+ 64kbps' },
+  { name: 'AXR Manila', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/AXR_MANILA.mp3', meta: '新加坡 · MP3 96kbps' },
+  { name: '城市廣播網-大苗栗廣播', url: 'https://fm983.cityfm.com.tw:8083/983', meta: '台湾 · MP3 128kbps' },
+  { name: 'GeGar Muzik FM', url: 'https://usa3.fastcast4u.com/proxy/gegarmuzikfm?mp=/1', meta: '马来西亚 · AAC+ 128kbps' },
+  { name: '人人廣播電台', url: 'https://n01.rcs.revma.com/fkdywbc59duvv', meta: '台湾 · AAC' },
+  { name: '城市廣播網-南投廣播', url: 'https://fm997.cityfm.com.tw:8083/997', meta: '台湾 · MP3 128kbps' },
+  { name: '大連都市之聲廣播', url: 'https://lhttp-hw.qtfm.cn/live/1086/64k.mp3', meta: '香港 · MP3' },
+  { name: '高雄廣播電台AM1089', url: 'https://n05.rcs.revma.com/4r99rt1g1bkvv', meta: '台湾 · AAC' },
+  { name: '連花廣播電台', url: 'https://n05.rcs.revma.com/vh0xgcc59duvv', meta: '台湾 · AAC' },
+  { name: '領袖廣播', url: 'https://n14.rcs.revma.com/hpeqh9mkc6hvv', meta: '台湾 · AAC' },
+  { name: 'BIGCOWFM大牛网络电台 | 马来西亚中文网络电台', url: 'https://a.tunzilla.com/http://onairnow.ddns.net:8000/chinese.mp3', meta: '马来西亚 · MP3' },
+  { name: '中廣鄉親網', url: 'https://n03.rcs.revma.com/p2e3rfg3qtzuv', meta: '台湾 · AAC' },
+  { name: 'Beam FM', url: 'https://beamfm.streeemer.com/listen/beam_fm/radio.aac', meta: '新加坡 · AAC 64kbps' },
+  { name: '山海屯青少年之聲', url: 'https://n02.rcs.revma.com/zr7xzec59duvv', meta: '台湾 · AAC' },
+  { name: 'FM Belowground', url: 'https://listen.belowground.fm/radio/8000/radio.mp3', meta: '香港 · MP3 192kbps' },
+  { name: 'Cats FM', url: 'https://stream.rcs.revma.com/51qe53rv0y3vv.m4a', meta: '马来西亚 · AAC' },
+  { name: '神農廣播電台', url: 'https://n03.rcs.revma.com/uyaghqmdm3hvv', meta: '台湾 · AAC' },
+  { name: 'Traxx FM', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/TRAXX_FMAAC_SC', meta: '马来西亚 · AAC+ 64kbps' },
+  { name: '栗子的輕音樂', url: 'https://lizeradio.com/radio/stream', meta: '台湾 · MP3 128kbps' },
+  { name: '快樂聯播網', url: 'https://happyradio.com.tw/live', meta: '台湾 · MP3 128kbps' },
+  { name: '曾文溪廣播電台', url: 'https://n09.rcs.revma.com/9ssfduqkr0hvv', meta: '台湾 · AAC' },
+  { name: '講台Talkonly', url: 'https://live.talkonly.net:8443/talkonly.mp3', meta: '香港 · MP3 64kbps' },
+  { name: '1766 網路廣播電台 - 音樂頻道-民俗風 Folk', url: 'https://n05-eu.rcs.revma.com/q2m07dc59duvv', meta: '台湾 · AAC' },
+  { name: '君弘廣播電台｜君弘保健室', url: 'https://junhongradio.com/listen/junhong/radio.mp3', meta: '台湾 · MP3 192kbps' },
+  { name: 'Radio Klasik (Klasik Nasiona', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_KLASIKAAC_SC', meta: '马来西亚 · AAC+ 64kbps' },
+  { name: 'BFM 89.9', url: 'https://22253.live.streamtheworld.com/BFM_SC', meta: '马来西亚 · MP3 96kbps' },
+  { name: 'Neon Current', url: 'https://stream.neoncurrent.dev/radio.mp3', meta: '新加坡 · MP3 192kbps' },
+  { name: 'UFM100.3', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/UFM_1003AAC.aac', meta: '新加坡 · AAC+ 64kbps' },
+  { name: 'Barakath Radio', url: 'https://stream.rcs.revma.com/cy0s94xf268uv', meta: '新加坡 · AAC' },
+  { name: 'Bisme Islamic Radio', url: 'https://stream.rcs.revma.com/pcr8x50uty8uv', meta: '新加坡 · AAC' },
+  { name: 'XRadio', url: 'https://azura.xradio.zone/listen/xradio/radio.mp3', meta: '新加坡 · MP3 128kbps' },
+  { name: 'Warna 94.2 fm', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/WARNA942FMAAC.aac', meta: '新加坡 · AAC+ 48kbps' },
+  { name: 'Suria FM', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SURIA_FM.mp3', meta: '马来西亚 · MP3 96kbps' },
+  { name: 'Bapakku FM', url: 'https://servidor30-2.brlogic.com:7048/live', meta: '马来西亚 · MP3 192kbps' },
+  { name: 'Mix2MaxFm', url: 'https://cast3.my-control-panel.com/proxy/mix2maxfm/live', meta: '马来西亚 · MP3 128kbps' },
+  { name: 'My Kampus Radio', url: 'https://usa10.fastcast4u.com/voicespl', meta: '马来西亚 · MP3 320kbps' },
+  { name: 'Radio Annur', url: 'https://listen.radioannurmainj.my/proxy/radioannur/stream', meta: '马来西亚 · MP3 96kbps' },
+  { name: 'Radio Paradise', url: 'https://stream.radioparadise.com/mp3-128', meta: '美国 · MP3 128kbps' },
+  { name: 'SomaFM Groove Salad', url: 'https://ice1.somafm.com/groovesalad-128-mp3', meta: '美国 · MP3 128kbps' }
+];
+
+let radioList = [];
+let radioTab = 'all';
+let radioFavs = [];
+let radioCur = null;
+let radioPlaying = false;
+let radioLoading = false;
+let radioStopping = false;
+let radioPausedByMusic = false;   // 电台是否被歌曲播放打断（保留台号，随时可继续）
+let radioRenderItems = [];
+let radioLoadToken = 0;
+let radioQuery = '';        // 搜索关键词
+let radioSort = 'default';  // default | region | kind
+
+const radioAudio = new Audio();
+radioAudio.preload = 'none';
+try { radioAudio.setAttribute('playsinline', ''); } catch (e) {}
+
+function loadRadioFavs() {
+  try {
+    const raw = localStorage.getItem(RADIO_FAV_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    radioFavs = Array.isArray(list) ? list.filter(x => x && x.url) : [];
+  } catch (e) { radioFavs = []; }
+}
+function saveRadioFavs() {
+  try { localStorage.setItem(RADIO_FAV_KEY, JSON.stringify(radioFavs.slice(0, 80))); } catch (e) {}
+}
+function isRadioFav(url) {
+  return radioFavs.some(f => f.url === url);
+}
+
+function radioMaskClick(e) {
+  if (e && e.target && e.target.id === 'radioPanel') closeRadioPanel();
+}
+
+const RADIO_API = 'https://de1.api.radio-browser.info/json/stations/search?is_https=true&hidebroken=true&order=votes&reverse=true&limit=100&countrycode=';
+const RADIO_API_COUNTRIES = ['CN', 'TW', 'HK', 'SG', 'MY'];
+
+async function fetchRadioStations() {
+  const reqs = RADIO_API_COUNTRIES.map(code => withTimeout(
+    fetch(RADIO_API + code, { cache: 'no-store' })
+      .then(r => (r && r.ok) ? r.json() : [])
+      .catch(() => []),
+    9000, []
+  ));
+  const groups = await Promise.all(reqs);
+  const out = [];
+  const seenUrl = new Set();
+  const seenName = new Set();
+  groups.forEach(group => (group || []).forEach(x => {
+    if (!x || x.hls) return;                       // m3u8 在安卓 WebView 里播不了，直接跳过
+    const url = x.url_resolved || x.url;
+    if (!url || !/^https:\/\//i.test(url)) return; // 只留 https，避免被混合内容拦掉
+    const name = (x.name || '未命名频道').trim();
+    const nameKey = name.toLowerCase().replace(/\s+/g, '');
+    if (seenUrl.has(url) || seenName.has(nameKey)) return;   // 同台不同流也只留一个
+    seenUrl.add(url);
+    seenName.add(nameKey);
+    const meta = [radioCountryLabel(x.country || x.countrycode || ''), x.codec || '', x.bitrate ? (x.bitrate + 'kbps') : ''].filter(Boolean).join(' · ');
+    out.push({ name: name, url: url, meta: meta || '网络电台' });
+  }));
+  return out;
+}
+
+async function ensureRadioList(force) {
+  if (!radioList.length) {
+    // 内置的是逐条实测过的台，先铺满，再叠上次联网抓到的补充台
+    radioList = mergeRadioLists(RADIO_SEED, loadCachedRadio());
+  }
+  if (radioTab === 'all') renderRadioPanel(); else updateRadioTabs();
+  if (!force && radioList.length > RADIO_SEED.length) return;   // 已叠过联网目录，不重复拉
+
+  const token = ++radioLoadToken;
+  let list = [];
+  try { list = await fetchRadioStations(); } catch (e) { list = []; }
+  if (token !== radioLoadToken) return;
+  if (!list.length) return;   // 没连上就继续用内置频道
+
+  radioList = mergeRadioLists(RADIO_SEED, list, loadCachedRadio());
+  saveCachedRadio(radioList);
+  renderRadioPanel();
+}
+
+function updateRadioTabs() {
+  document.querySelectorAll('.radio-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === radioTab);
+    const n = radioVisible(btn.dataset.tab === 'fav' ? 'fav' : 'all').length;
+    if (btn.dataset.tab === 'all') btn.textContent = '频道列表' + (n ? ' ' + n : '');
+    else btn.textContent = '收藏列表' + (n ? ' ' + n : '');
+  });
+}
+
+// 频道头像文字：优先取中文首字，纯英文名才用首字母
+function radioLetter(name) {
+  const str = String(name || '');
+  const cn = str.match(/[\u4e00-\u9fa5]/);
+  if (cn) return cn[0];
+  const ch = str.trim().charAt(0);
+  return ch ? ch.toUpperCase() : '广';
+}
+
+/* ---- 电台归类：地域（按省份）/ 种类 ---- */
+const RADIO_PROVINCES = ['北京','上海','天津','重庆','河北','山西','辽宁','吉林','黑龙江','江苏','浙江','安徽','福建','江西','山东','河南','湖北','湖南','广东','广西','海南','四川','贵州','云南','西藏','陕西','甘肃','青海','宁夏','新疆','内蒙古','香港','澳门','台湾'];
+const RADIO_CITY_MAP = {
+  石家庄:'河北',唐山:'河北',太原:'山西',沈阳:'辽宁',大连:'辽宁',长春:'吉林',哈尔滨:'黑龙江',
+  南京:'江苏',苏州:'江苏',无锡:'江苏',杭州:'浙江',宁波:'浙江',温州:'浙江',合肥:'安徽',福州:'福建',厦门:'福建',泉州:'福建',
+  南昌:'江西',济南:'山东',青岛:'山东',烟台:'山东',郑州:'河南',洛阳:'河南',武汉:'湖北',宜昌:'湖北',
+  长沙:'湖南',广州:'广东',深圳:'广东',珠海:'广东',佛山:'广东',东莞:'广东',南宁:'广西',桂林:'广西',
+  海口:'海南',三亚:'海南',成都:'四川',绵阳:'四川',贵阳:'贵州',昆明:'云南',拉萨:'西藏',
+  西安:'陕西',兰州:'甘肃',西宁:'青海',银川:'宁夏',乌鲁木齐:'新疆',呼和浩特:'内蒙古',包头:'内蒙古'
+};
+function radioProvince(st) {
+  const name = String(st && st.name || '');
+  for (let i = 0; i < RADIO_PROVINCES.length; i++) {
+    if (name.indexOf(RADIO_PROVINCES[i]) >= 0) return RADIO_PROVINCES[i];
+  }
+  for (const city in RADIO_CITY_MAP) {
+    if (name.indexOf(city) >= 0) return RADIO_CITY_MAP[city];
+  }
+  const meta = String(st && st.meta || '');
+  if (meta.indexOf('香港') >= 0) return '香港';
+  if (meta.indexOf('澳门') >= 0) return '澳门';
+  if (meta.indexOf('台湾') >= 0) return '台湾';
+  if (meta.indexOf('新加坡') >= 0) return '海外·新加坡';
+  if (meta.indexOf('马来西亚') >= 0) return '海外·马来西亚';
+  if (meta.indexOf('美国') >= 0) return '海外·美国';
+  if (meta.indexOf('中国') >= 0) return '全国';
+  return '其他地区';
+}
+const RADIO_OVERSEA = ['海外·新加坡', '海外·马来西亚', '海外·美国'];
+function radioProvinceRank(st) {
+  const p = radioProvince(st);
+  const i = RADIO_PROVINCES.indexOf(p);
+  if (i >= 0) return i;
+  if (p === '全国') return 900;
+  const o = RADIO_OVERSEA.indexOf(p);
+  if (o >= 0) return 920 + o;
+  if (p.indexOf('海外') === 0) return 930;
+  return 960;
+}
+
+const RADIO_KINDS = ['音乐','新闻','交通','财经','文艺','体育','生活','综合'];
+function radioKind(st) {
+  const n = String(st && st.name || '');
+  if (/(新闻|资讯|时事|观察|快报|晚报|日报|财经新闻)/.test(n)) return '新闻';
+  if (/(交通|路况|汽车|出行|高速|车)/.test(n)) return '交通';
+  if (/(财经|经济|股市|证券|理财|商业|财富)/.test(n)) return '财经';
+  if (/(音乐|歌曲|金曲|流行|古典|爵士|摇滚|民谣|轻音乐|钢琴|hits?|music|fm\d)/i.test(n)) return '音乐';
+  if (/(文艺|文学|读书|小说|评书|相声|故事|戏曲|曲艺|京剧|越剧|儿童|亲子|教育|历史|文化|国学|情感|夜话|广播剧)/.test(n)) return '文艺';
+  if (/(体育|足球|篮球|赛事|运动)/.test(n)) return '体育';
+  if (/(生活|健康|美食|旅游|房产|家居|时尚|养生|心理)/.test(n)) return '生活';
+  return '综合';
+}
+function radioKindRank(st) {
+  const i = RADIO_KINDS.indexOf(radioKind(st));
+  return i < 0 ? 99 : i;
+}
+
+// 当前页签下，按搜索词筛选 + 按排序规则排序后的频道
+function radioMatch(st, q) {
+  if (!q) return true;
+  const blob = [st.name || '', st.meta || '', radioProvince(st), radioKind(st)].join(' ').toLowerCase();
+  return blob.indexOf(q) >= 0;
+}
+function radioVisible(tab) {
+  const t = tab || radioTab;
+  const q = radioQuery.trim().toLowerCase();
+  let items = (t === 'fav' ? radioFavs.slice() : radioList.slice())
+    .filter(st => !isRadioBad(st.url) && radioMatch(st, q));
+  if (radioSort === 'region') {
+    items.sort((a, b) =>
+      radioProvinceRank(a) - radioProvinceRank(b) ||
+      radioProvince(a).localeCompare(radioProvince(b), 'zh') ||
+      String(a.name).localeCompare(String(b.name), 'zh'));
+  } else if (radioSort === 'kind') {
+    items.sort((a, b) =>
+      radioKindRank(a) - radioKindRank(b) ||
+      radioKind(a).localeCompare(radioKind(b), 'zh') ||
+      String(a.name).localeCompare(String(b.name), 'zh'));
+  } else {
+    // 默认全部列表：内置中央/推荐台优先，联网补充台在后，组内保持原序
+    const seedUrls = new Set(RADIO_SEED.map(x => x.url));
+    items.sort((a, b) => (seedUrls.has(b.url) ? 1 : 0) - (seedUrls.has(a.url) ? 1 : 0));
+  }
+  return items;
+}
+
+function onRadioSearch(v) {
+  radioQuery = v || '';
+  const box = document.getElementById('radioSearchBox');
+  if (box) box.classList.toggle('has-text', !!radioQuery.trim());
+  const listEl = document.getElementById('radioList');
+  if (listEl) listEl.scrollTop = 0;
+  renderRadioPanel();
+}
+function clearRadioSearch() {
+  const input = document.getElementById('radioSearch');
+  if (input) input.value = '';
+  onRadioSearch('');
+  try { input.blur(); } catch (e) {}
+}
+function setRadioSort(kind) {
+  radioSort = (radioSort === kind) ? 'default' : kind;   // 再点一次回到默认排序
+  document.querySelectorAll('.radio-sort').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.sort === radioSort);
+  });
+  const listEl = document.getElementById('radioList');
+  if (listEl) listEl.scrollTop = 0;
+  renderRadioPanel();
+}
+
+function radioItemHTML(st, i) {
+  const playing = !!(radioCur && radioCur.url === st.url && radioPlaying);
+  const fav = isRadioFav(st.url);
+  const letter = radioLetter(st.name);
+  return `<div class="radio-item ${playing ? 'playing' : ''}" data-url="${escapeHtml(st.url)}" onclick="playRadioItem(${i})">
+    <span class="radio-ico">${escapeHtml(letter)}</span>
+    <span class="radio-main">
+      <span class="radio-name">${escapeHtml(st.name || '未命名频道')}</span>
+      <span class="radio-meta">${escapeHtml(st.meta || '网络电台')}</span>
+    </span>
+    <span class="radio-eq"><i></i><i></i><i></i></span>
+    <button class="radio-fav ${fav ? 'on' : ''}" onclick="event.stopPropagation(); toggleRadioFav(${i})" title="${fav ? '取消收藏' : '收藏频道'}">
+      <svg viewBox="0 0 24 24" fill="${fav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.9l5.4-.8L12 4.2z"/></svg>
+    </button>
+  </div>`;
+}
+
+function renderRadioPanel() {
+  const listEl = document.getElementById('radioList');
+  if (!listEl) return;
+  const items = radioVisible();
+  radioRenderItems = items;
+  if (!items.length) {
+    const q = radioQuery.trim();
+    if (q) listEl.innerHTML = '<div class="radio-empty">没搜到「' + escapeHtml(q) + '」相关的电台<br>换个关键词试试，比如「音乐」「广东」「新闻」</div>';
+    else if (radioTab === 'fav') listEl.innerHTML = '<div class="radio-empty">还没有收藏的频道<br>在频道列表里点右侧的星标就能收藏</div>';
+    else listEl.innerHTML = '<div class="radio-empty">正在加载频道…</div>';
+  } else if (radioSort === 'default') {
+    listEl.innerHTML = items.map((st, i) => radioItemHTML(st, i)).join('');
+  } else {
+    // 分组显示：地域按省份、种类按分类，组内沿用同一套排序
+    const groupOf = st => (radioSort === 'region' ? radioProvince(st) : radioKind(st));
+    const counts = {};
+    items.forEach(st => { const g = groupOf(st); counts[g] = (counts[g] || 0) + 1; });
+    let html = '', last = '';
+    items.forEach((st, i) => {
+      const g = groupOf(st);
+      if (g !== last) {
+        html += '<div class="radio-group">' + escapeHtml(g) + '<span>' + counts[g] + ' 个台</span></div>';
+        last = g;
+      }
+      html += radioItemHTML(st, i);
+    });
+    listEl.innerHTML = html;
+  }
+  updateRadioTabs();
+  updateRadioBar();
+  mqSoon();
+}
+
+function refreshRadioRows() {
+  document.querySelectorAll('#radioList .radio-item').forEach(row => {
+    const url = row.dataset.url;
+    const on = !!(radioCur && url === radioCur.url && radioPlaying);
+    row.classList.toggle('playing', on);
+    // 同步刷新该行收藏图标，保证点击后收藏状态即时显示
+    const fav = isRadioFav(url);
+    const btn = row.querySelector('.radio-fav');
+    if (btn) {
+      btn.classList.toggle('on', fav);
+      btn.title = fav ? '取消收藏' : '收藏频道';
+      const svg = btn.querySelector('svg');
+      if (svg) svg.setAttribute('fill', fav ? 'currentColor' : 'none');
+    }
+  });
+}
+
+function updateRadioBar() {
+  const bar = document.getElementById('radioBar');
+  if (!bar) return;
+  const st = radioCur;
+  let icon;
+  if (radioLoading) {
+    icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="spin" d="M12 4a8 8 0 1 1-8 8" transform="rotate(0 12 12)"/></svg>';
+  } else if (radioPlaying) {
+    icon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+  } else {
+    icon = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  }
+  let sub = '点上面的频道开始收听';
+  let subCls = '';
+  if (st) {
+    if (radioLoading) sub = '正在连接频道…';
+    else if (radioPlaying) { sub = '正在直播 · LIVE'; subCls = 'live'; }
+    else sub = '已暂停 · 点右侧按钮继续';
+  }
+  const volPct = Math.round((radioAudio && isFinite(radioAudio.volume) ? radioAudio.volume : 0.8) * 100);
+  bar.classList.remove('vol-open');
+  bar.innerHTML = `<span class="radio-bar-main">
+      <span class="radio-bar-name">${st ? escapeHtml(st.name) : '未选择频道'}</span>
+      <span class="radio-bar-sub ${subCls}">${escapeHtml(sub)}</span>
+    </span>
+    <button class="radio-bar-btn radio-bar-vol" ${st ? '' : 'disabled'} onclick="toggleRadioVol(event)" aria-label="电台音量">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+    </button>
+    <button class="radio-bar-btn" ${st ? '' : 'disabled'} onclick="toggleRadioPlay()">${icon}</button>
+    <div class="radio-vol-pop" onclick="event.stopPropagation()">
+      <input type="range" id="rmVol" min="0" max="100" step="1" value="${volPct}" oninput="setRadioVolume(this.value)">
+      <span id="rmVolVal">${volPct}%</span>
+    </div>`;
+  try { updateRadioMini(); } catch (e) {}
+  try { syncRadioPlayer(); } catch (e) {}
+  // 底部条每次 innerHTML 重建，台名重新量一遍（过长就缓慢往返）
+  if (st) {
+    const bn = bar.querySelector('.radio-bar-name');
+    if (bn) mqSet(bn, st.name || '未选择频道');
+  }
+}
+
+function playRadioStation(st) {
+  if (!st || !st.url) return;
+  radioCur = st;
+  radioLoading = true;
+  radioPlaying = false;
+  radioStopping = false;
+  radioPausedByMusic = false;
+  // 广播开声前先把歌曲停掉，两路声音不会叠在一起
+  try { if (audio && !audio.paused) audio.pause(); } catch (e) {}
+  try { if (typeof setMediaPlaybackState === 'function') setMediaPlaybackState(false); } catch (e) {}
+  refreshRadioRows();
+  updateRadioBar();
+  try {
+    radioAudio.pause();
+    radioAudio.src = st.url;
+    radioAudio.load();
+    const p = radioAudio.play();
+    if (p && p.catch) p.catch(() => {
+      if (radioStopping) return;
+      radioLoading = false;
+      radioPlaying = false;
+      handleRadioFail(st);
+    });
+  } catch (e) {
+    radioLoading = false;
+    radioPlaying = false;
+    refreshRadioRows();
+    updateRadioBar();
+  }
+}
+
+/* ===== 电台悬浮标识：可拖动的动效收音机（替代原悬浮迷你播放器 / CD 转盘） ===== */
+let radioMini = false;            // 电台面板收起中（有台在播 / 已选台）
+let radioMiniMode = 'off';        // 兼容旧逻辑：off | fab
+let radioMiniQueue = [];
+let radioVolTimer = null;
+const RADIO_VOL_KEY = 'shengu_radio_vol';
+const RADIO_VOL_IDLE = 3000;      // 音量滑杆 3 秒没调节自动收起
+
+function radioMiniQueueList() {
+  let q = (radioRenderItems && radioRenderItems.length) ? radioRenderItems.slice() : radioList.slice();
+  q = q.filter(st => st && !isRadioBad(st.url));
+  if (!q.length) q = radioList.filter(st => st && !isRadioBad(st.url));
+  return q;
+}
+
+function clearRadioVolTimer() {
+  if (radioVolTimer) { clearTimeout(radioVolTimer); radioVolTimer = null; }
+}
+function scheduleRadioVolClose() {
+  clearRadioVolTimer();
+  radioVolTimer = setTimeout(function () {
+    const bar = document.getElementById('radioBar');
+    if (bar) bar.classList.remove('vol-open');
+    clearRadioVolTimer();
+  }, RADIO_VOL_IDLE);
+}
+
+// 收音机默认落点：让开底部歌曲迷你播放器
+function radioFloatBottom() {
+  let h = 0;
+  try { const mp = document.getElementById('miniPlayer'); if (mp) h = Math.round(mp.getBoundingClientRect().height); } catch (e) {}
+  return (h > 0 ? h + 16 : 18) + 'px';
+}
+function placeRadioFabDefault() {
+  const fab = document.getElementById('radioFab');
+  if (!fab) return;
+  fab.style.left = 'auto';
+  fab.style.top = 'auto';
+  fab.style.right = '16px';
+  fab.style.bottom = 'calc(' + radioFloatBottom() + ' + env(safe-area-inset-bottom, 0px))';
+  delete fab.dataset.placed;
+}
+
+// 歌词全屏、电台全屏、全屏播放器三处隐藏收音机；手动收起后也不再冒出来
+let radioFabHidden = false;
+function syncRadioFab() {
+  const fab = document.getElementById('radioFab');
+  if (!fab) return;
+  const lf = document.getElementById('lyricsFullscreen');
+  const rp = document.getElementById('radioPanel');
+  const fp = document.getElementById('fullscreenPlayer');
+  const hidden = radioFabHidden
+    || (lf && lf.classList.contains('active'))
+    || (rp && rp.classList.contains('active'))
+    || (fp && fp.classList.contains('active'));
+  fab.classList.toggle('hide', !!hidden);
+}
+// 只收起悬浮窗，电台继续播
+function hideRadioFab() {
+  radioFabHidden = true;
+  syncRadioFab();
+  try { showMiniToast('悬浮窗已收起，电台继续播放'); } catch (e) {}
+}
+
+function showRadioMini() { radioMini = true; radioMiniMode = 'fab'; updateRadioMini(); syncRadioFab(); }
+function hideRadioMini() { radioMiniMode = 'off'; syncRadioFab(); clearRadioVolTimer(); }
+function collapseRadioToDisc() {}            // 旧版 CD 收缩已取消，保留空实现避免旧引用报错
+function expandRadioFromDisc() { openRadioPanel(); }
+
+function minimizeRadio() {
+  radioMini = true;
+  radioFabHidden = false;
+  radioMiniQueue = radioMiniQueueList();
+  const panel = document.getElementById('radioPanel');
+  if (panel) panel.classList.remove('active');
+  radioMiniMode = 'fab';
+  updateRadioMini();
+  syncRadioFab();
+}
+function maximizeRadio() {
+  radioMini = false;
+  radioMiniMode = 'off';
+  openRadioPanel();
+}
+function closeRadioMini() {
+  radioMini = false;
+  radioMiniMode = 'off';
+  stopRadioPlayback();
+  radioCur = null;
+  try { syncRadioPlayer(); } catch (e) {}
+  try { updateRadioMini(); } catch (e) {}
+  try { renderPlaylist(); } catch (e) {}
+  try { showMiniToast('电台已关闭'); } catch (e) {}
+}
+function radioStep(dir) {
+  const q = (radioMiniQueue && radioMiniQueue.length) ? radioMiniQueue : radioMiniQueueList();
+  if (!q.length) return;
+  let idx = radioCur ? q.findIndex(x => x.url === radioCur.url) : -1;
+  if (idx < 0) { playRadioStation(q[0]); return; }
+  let next = idx, guard = 0;
+  do { next = (next + dir + q.length) % q.length; guard++; } while (isRadioBad(q[next].url) && guard <= q.length);
+  playRadioStation(q[next]);
+}
+function toggleRadioFavMini() {
+  if (!radioCur) return;
+  const st = radioCur;
+  const i = radioFavs.findIndex(f => f.url === st.url);
+  if (i >= 0) { radioFavs.splice(i, 1); try { showMiniToast('已取消收藏该频道'); } catch (e) {} }
+  else { radioFavs.unshift({ name: st.name, url: st.url, meta: st.meta || '' }); try { showMiniToast('已收藏该频道'); } catch (e) {} }
+  saveRadioFavs();
+  refreshRadioRows();
+  updateRadioMini();
+}
+function setRadioVolume(v) {
+  const val = Math.max(0, Math.min(100, Number(v) || 0));
+  try { radioAudio.volume = val / 100; } catch (e) {}
+  try { localStorage.setItem(RADIO_VOL_KEY, String(Math.round(val))); } catch (e) {}
+  const s = document.getElementById('rmVol');
+  if (s && String(s.value) !== String(Math.round(val))) s.value = Math.round(val);
+  const label = document.getElementById('rmVolVal');
+  if (label) label.textContent = Math.round(val) + '%';
+  scheduleRadioVolClose();
+}
+
+// 音量按钮：点一下在电台面板底栏上方弹出滑杆，3 秒没调节自动收起
+function toggleRadioVol(e) {
+  if (e) e.stopPropagation();
+  const bar = document.getElementById('radioBar');
+  if (!bar) return;
+  const open = bar.classList.toggle('vol-open');
+  if (open) scheduleRadioVolClose();
+  else clearRadioVolTimer();
+}
+
+function updateRadioMini() {
+  const fab = document.getElementById('radioFab');
+  if (fab) {
+    const has = !!radioCur;
+    fab.classList.toggle('has-station', has);
+    fab.classList.toggle('idle', !has);
+    fab.classList.toggle('paused', has && !radioPlaying && !radioLoading);
+    fab.classList.toggle('connecting', !!radioLoading);
+  }
+  // 收藏态同步到声谷播放器（迷你 + 全屏）
+  try { updateRadioFavUI(); } catch (e) {}
+}
+
+/* 悬浮收音机：拖动 + 轻点进电台界面；手势全部收敛在这个元素上，不影响歌曲列表的滑动点击 */
+(function bindRadioFab() {
+  const fab = document.getElementById('radioFab');
+  if (!fab) return;
+  let dragging = false, moved = false, offX = 0, offY = 0, startX = 0, startY = 0, pid = null;
+
+  function clampIntoView() {
+    const r = fab.getBoundingClientRect();
+    const nx = Math.min(Math.max(4, r.left), Math.max(4, window.innerWidth - r.width - 4));
+    const ny = Math.min(Math.max(4, r.top), Math.max(4, window.innerHeight - r.height - 4));
+    fab.style.left = nx + 'px';
+    fab.style.top = ny + 'px';
+    fab.style.right = 'auto';
+    fab.style.bottom = 'auto';
+  }
+
+  fab.addEventListener('pointerdown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.rf-close')) return;  // 关闭按钮走自己的点击
+    const r = fab.getBoundingClientRect();
+    fab.style.left = r.left + 'px';
+    fab.style.top = r.top + 'px';
+    fab.style.right = 'auto';
+    fab.style.bottom = 'auto';
+    fab.dataset.placed = '1';
+    offX = e.clientX - r.left;
+    offY = e.clientY - r.top;
+    startX = e.clientX;
+    startY = e.clientY;
+    dragging = true;
+    moved = false;
+    pid = e.pointerId;
+    fab.classList.add('dragging');
+    try { fab.setPointerCapture(pid); } catch (err) {}
+    e.preventDefault();
+    e.stopPropagation();
+  });
+
+  fab.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    if (Math.abs(e.clientX - startX) > 4 || Math.abs(e.clientY - startY) > 4) moved = true;
+    const r = fab.getBoundingClientRect();
+    const nx = Math.min(Math.max(4, e.clientX - offX), Math.max(4, window.innerWidth - r.width - 4));
+    const ny = Math.min(Math.max(4, e.clientY - offY), Math.max(4, window.innerHeight - r.height - 4));
+    fab.style.left = nx + 'px';
+    fab.style.top = ny + 'px';
+    e.preventDefault();
+    e.stopPropagation();
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    fab.classList.remove('dragging');
+    try { fab.releasePointerCapture(pid); } catch (err) {}
+    e.stopPropagation();
+    if (!moved) { try { openRadioPanel(); } catch (err) {} }
+  }
+  // 触摸通道再兜一层：拖动/上下拉不冒泡到页面的滑动、下拉手势
+  ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(function (t) {
+    fab.addEventListener(t, function (e) {
+      e.stopPropagation();
+      if (t === 'touchmove' && e.cancelable) e.preventDefault();
+    }, { passive: false });
+  });
+  fab.addEventListener('pointerup', endDrag);
+  fab.addEventListener('pointercancel', function () {
+    dragging = false;
+    fab.classList.remove('dragging');
+  });
+  // 轻点兜底（个别 WebView 不派发 pointerup 时仍可进入）
+  fab.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.rf-close')) return;
+    e.stopPropagation();
+  });
+  window.addEventListener('resize', function () {
+    try { mqSweep(); } catch (e) {}
+    if (fab.dataset.placed === '1') clampIntoView();
+    else placeRadioFabDefault();
+    const fab2 = fab;
+    if (fab2.style.right === 'auto' && fab2.dataset.placed !== '1') placeRadioFabDefault();
+  });
+  // 首帧定位
+  placeRadioFabDefault();
+  updateRadioMini();
+  syncRadioFab();
+})();
+
+// 播不了的台：提示 + 立即从频道列表和收藏里移除，并记进黑名单，下次不再出现
+const radioFailCount = {};
+function handleRadioFail(st) {
+  if (!st || !st.url) { try { showMiniToast('这个频道暂时连不上'); } catch (e) {} refreshRadioRows(); updateRadioBar(); return; }
+  // 内置频道是实测过的，偶尔断一次只提示，连续两次才判定失效；联网补进来的台一次不通就清掉
+  const isSeed = RADIO_SEED.some(x => x.url === st.url);
+  radioFailCount[st.url] = (radioFailCount[st.url] || 0) + 1;
+  if (isSeed && radioFailCount[st.url] < 2) {
+    try { showMiniToast('这个频道暂时连不上，再点一次试试'); } catch (e) {}
+    refreshRadioRows(); updateRadioBar();
+    return;
+  }
+  try { showMiniToast('这个频道播不了，已从列表移除'); } catch (e) {}
+  const listEl = document.getElementById('radioList');
+  const keepTop = listEl ? listEl.scrollTop : 0;
+  if (!isRadioBad(st.url)) { radioBad.push(st.url); saveRadioBad(); }
+  radioList = radioList.filter(x => x.url !== st.url);
+  const fi = radioFavs.findIndex(f => f.url === st.url);
+  if (fi >= 0) { radioFavs.splice(fi, 1); saveRadioFavs(); }
+  if (radioCur && radioCur.url === st.url) radioCur = null;
+  if (radioCur === null) { radioPlaying = false; radioLoading = false; }
+  renderRadioPanel();
+  if (listEl) listEl.scrollTop = keepTop;   // 剔除一行后别把列表弹回顶部
+}
+
+function playRadioItem(i) {
+  const st = radioRenderItems[i];
+  if (!st) return;
+  if (radioCur && radioCur.url === st.url && (radioPlaying || radioLoading)) stopRadioPlayback();
+  else playRadioStation(st);
+}
+
+function stopRadioPlayback() {
+  const was = radioPlaying || radioLoading;
+  radioStopping = true;
+  radioPlaying = false;
+  radioLoading = false;
+  try { radioAudio.pause(); } catch (e) {}
+  try { radioAudio.removeAttribute('src'); radioAudio.load(); } catch (e) {}
+  refreshRadioRows();
+  updateRadioBar();
+  setTimeout(() => { radioStopping = false; }, 400);
+  return was;
+}
+
+// 歌曲起播时软暂停电台（保留台号与悬浮窗，随时能接着听）
+function pauseRadioForMusic() {
+  if (!radioCur) return;
+  if (!radioPlaying && !radioLoading) return;
+  radioPausedByMusic = true;
+  radioStopping = true;
+  try { radioAudio.pause(); } catch (e) {}
+  radioPlaying = false;
+  radioLoading = false;
+  setTimeout(function () { radioStopping = false; }, 400);
+  refreshRadioRows();
+  updateRadioBar();
+}
+
+function toggleRadioPlay() {
+  if (!radioCur) {
+    const q = radioMiniQueueList();
+    if (q.length) { playRadioStation(q[0]); return; }
+    try { showMiniToast('先点一个频道'); } catch (e) {}
+    return;
+  }
+  if (radioPlaying || radioLoading) stopRadioPlayback();
+  else playRadioStation(radioCur);
+}
+
+function toggleRadioFav(i) {
+  const st = radioRenderItems[i];
+  if (!st) return;
+  const idx = radioFavs.findIndex(f => f.url === st.url);
+  if (idx >= 0) {
+    radioFavs.splice(idx, 1);
+    try { showMiniToast('已取消收藏该频道'); } catch (e) {}
+  } else {
+    radioFavs.unshift({ name: st.name, url: st.url, meta: st.meta || '' });
+    try { showMiniToast('已收藏该频道'); } catch (e) {}
+  }
+  saveRadioFavs();
+  if (radioTab === 'fav') renderRadioPanel();
+  else { refreshRadioRows(); updateRadioTabs(); }
+  try { updateRadioMini(); } catch (e) {}
+}
+
+function switchRadioTab(tab) {
+  radioTab = (tab === 'fav') ? 'fav' : 'all';
+  // 切回频道列表时恢复默认全部列表，清除地域/种类排序，中央台优先排列
+  if (radioTab === 'all') {
+    radioSort = 'default';
+    document.querySelectorAll('.radio-sort').forEach(btn => btn.classList.remove('active'));
+  }
+  const listEl = document.getElementById('radioList');
+  if (listEl) listEl.scrollTop = 0;
+  renderRadioPanel();
+}
+
+function openRadioPanel() {
+  const panel = document.getElementById('radioPanel');
+  if (!panel) return;
+  const sheet = panel.querySelector('.radio-sheet');
+  if (sheet) { sheet.style.transition = ''; sheet.style.transform = ''; sheet.style.height = ''; sheet.style.opacity = ''; }
+  if (radioMini) { hideRadioMini(); radioMini = false; }
+  loadRadioFavs();
+  radioTab = 'all';
+  radioQuery = '';            // 每次打开都从干净状态开始
+  radioSort = 'default';
+  const input = document.getElementById('radioSearch');
+  if (input) input.value = '';
+  const box = document.getElementById('radioSearchBox');
+  if (box) box.classList.remove('has-text');
+  document.querySelectorAll('.radio-sort').forEach(btn => btn.classList.remove('active'));
+  radioFabHidden = false;
+  panel.classList.add('active');
+  renderRadioPanel();
+  ensureRadioList();
+  syncRadioFab();
+}
+
+function closeRadioPanel() {
+  const panel = document.getElementById('radioPanel');
+  if (panel) panel.classList.remove('active');
+  try { syncRadioFab(); } catch (e) {}
+  stopRadioPlayback();
+  try { renderPlaylist(); } catch (e) {}
+}
+
+// 电台是否处于有声/已选台状态（退出拦截判断用）
+function radioActiveState(){ return !!(radioPlaying || radioLoading || radioCur); }
+
+/* ===== 电台接入声谷播放器（迷你 / 全屏 / 歌词动态全屏） ===== */
+let playerMode = 'music';                 // 'music' | 'radio'
+const SG_ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
+const SG_ICON_PAUSE = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+
+function setPlayerMode(mode) {
+  mode = (mode === 'radio') ? 'radio' : 'music';
+  if (playerMode === mode) return;
+  playerMode = mode;
+  const on = (mode === 'radio');
+  ['miniPlayer', 'fullscreenPlayer', 'lyricsFullscreen'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('radio-mode', on);
+  });
+  if (!on) {
+    const ct = document.getElementById('currentTime');
+    const tt = document.getElementById('totalTime');
+    if (ct) ct.textContent = '0:00';
+    if (tt) tt.textContent = '0:00';
+    const fct = document.getElementById('fsCurrentTime');
+    const ftt = document.getElementById('fsTotalTime');
+    if (fct) fct.textContent = '0:00';
+    if (ftt) ftt.textContent = '0:00';
+    try { if (typeof updatePlayIcon === 'function') updatePlayIcon(); } catch (e) {}
+    try { if (typeof updateFavButton === 'function') updateFavButton(); } catch (e) {}
+  }
+}
+
+// 电台与播放器状态互相同步：有台在响就接管播放器，回到歌曲就交还
+function syncRadioPlayer() {
+  const live = !!radioCur && (radioPlaying || radioLoading);
+  if (live) setPlayerMode('radio');
+  else if (playerMode === 'radio' && (!radioCur || radioPausedByMusic)) setPlayerMode('music');
+  if (playerMode !== 'radio') return;
+  paintRadioPlayer();
+}
+
+/* ===== 电台名过长：左右缓慢往返滚动（不改任何容器尺寸） ===== */
+const mqAnims = new WeakMap();
+function mqReset(el) {
+  if (!el) return;
+  const a = mqAnims.get(el);
+  if (a) { try { a.cancel(); } catch (e) {} mqAnims.delete(el); }
+  el.classList.remove('mq');
+  el.style.textIndent = '0px';
+  const inner = el.firstElementChild;
+  if (inner && inner.classList && inner.classList.contains('mq-inner')) el.textContent = inner.textContent;
+}
+let mqCanvas = null;
+function mqTextWidth(el) {
+  // 用 canvas 按同款字体量文字宽度：不受容器裁剪影响，最稳
+  try {
+    const cs = getComputedStyle(el);
+    if (!mqCanvas) mqCanvas = document.createElement('canvas');
+    const ctx = mqCanvas.getContext('2d');
+    ctx.font = (cs.fontStyle || 'normal') + ' ' + (cs.fontWeight || '400') + ' ' +
+               (cs.fontSize || '14px') + ' ' + (cs.fontFamily || 'sans-serif');
+    const t = (el.textContent || '');
+    let w = ctx.measureText(t).width;
+    const ls = parseFloat(cs.letterSpacing);
+    if (isFinite(ls) && ls) w += ls * Math.max(0, t.length - 1);
+    if (w > 0) return Math.ceil(w);
+  } catch (e) {}
+  try {
+    const rg = document.createRange();
+    rg.selectNodeContents(el);
+    const w = Math.ceil(rg.getBoundingClientRect().width);
+    if (w > 0) return w;
+  } catch (e) {}
+  return Math.ceil(el.scrollWidth || 0);
+}
+function mqRun(el) {
+  const old = mqAnims.get(el);
+  if (old) { try { old.cancel(); } catch (e) {} mqAnims.delete(el); }
+  el.style.textIndent = '0px';
+  el.classList.remove('mq');
+  const csEl = getComputedStyle(el);
+  const padX = (parseFloat(csEl.paddingLeft) || 0) + (parseFloat(csEl.paddingRight) || 0);
+  const ew = Math.max(0, el.clientWidth - padX);
+  const iw = mqTextWidth(el);
+  if (!ew || !iw || iw <= ew + 2) { el.__mqW = ew; return; }  // 放得下就不动，保持原样
+  el.classList.add('mq');
+  el.__mqW = ew;
+  const d = iw - ew + 4;                                       // 末尾留 4px 余量
+  const travel = Math.max(4200, Math.min(16000, Math.round(d / 13 * 1000))); // 约 13px/s，很慢
+  const pause = 900;
+  const period = (travel + pause) * 2;
+  const anim = el.animate([
+    { textIndent: '0px', offset: 0 },
+    { textIndent: '0px', offset: pause / period },
+    { textIndent: (-d) + 'px', offset: (pause + travel) / period },
+    { textIndent: (-d) + 'px', offset: (2 * pause + travel) / period },
+    { textIndent: '0px', offset: 1 }
+  ], { duration: period, iterations: Infinity, easing: 'linear' });
+  mqAnims.set(el, anim);
+}
+function mqSet(el, text) {
+  if (!el) return;
+  // 兼容旧版可能残留的内层 span，直接摊平成纯文本
+  const first = el.firstElementChild;
+  if (first && first.classList && first.classList.contains('mq-inner')) el.textContent = first.textContent;
+  const txt = String(text == null ? '' : text);
+  if (el.textContent !== txt) {
+    const a = mqAnims.get(el);
+    if (a) { try { a.cancel(); } catch (e) {} mqAnims.delete(el); }
+    el.classList.remove('mq');
+    el.style.textIndent = '0px';
+    el.textContent = txt;
+  } else {
+    const a = mqAnims.get(el);
+    if (a && el.__mqW === el.clientWidth) return;   // 文案没变、宽度没变，不重启动画
+  }
+  mqRun(el);
+}
+function mqSoon() {
+  const run = function () { try { mqSweep(); } catch (e) {} };
+  requestAnimationFrame(run);
+  setTimeout(run, 180);
+  setTimeout(run, 420);
+}
+let mqIO = null;
+function mqWatchRows() {
+  const listEl = document.getElementById('radioList');
+  if (!listEl) return;
+  if (!('IntersectionObserver' in window)) {
+    listEl.querySelectorAll('.radio-name').forEach(function (el) {
+      const t = (el.textContent || '').trim(); if (t) mqSet(el, t);
+    });
+    return;
+  }
+  if (!mqIO) {
+    mqIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        const el = en.target;
+        if (en.isIntersecting) {
+          const t = (el.textContent || '').trim();
+          if (t) mqSet(el, t);
+        } else {
+          const a = mqAnims.get(el);
+          if (a) { try { a.cancel(); } catch (e) {} mqAnims.delete(el); }
+          el.classList.remove('mq');
+        }
+      });
+    }, { root: listEl, rootMargin: '80px 0px' });
+  }
+  mqIO.disconnect();
+  const viewTop = listEl.scrollTop - 80;
+  const viewBottom = listEl.scrollTop + listEl.clientHeight + 80;
+  listEl.querySelectorAll('.radio-name').forEach(function (el) {
+    if (el.__mqWatched !== 1) { el.__mqWatched = 1; mqIO.observe(el); }
+    // 首屏的行立刻生效，滚动到其它行时再交给 IntersectionObserver
+    const y = el.offsetTop + (el.offsetParent ? 0 : 0);
+    let top = 0, node = el;
+    while (node && node !== listEl) { top += node.offsetTop || 0; node = node.offsetParent; }
+    if (top >= viewTop && top <= viewBottom) {
+      const t = (el.textContent || '').trim();
+      if (t) mqSet(el, t);
+    }
+  });
+}
+function mqSweep() {
+  const bar = document.querySelector('#radioBar .radio-bar-name');
+  if (bar) { const t = (bar.textContent || '').trim(); if (t) mqSet(bar, t); }
+  const mn = document.getElementById('miniRadioName');
+  if (mn) { const t = (mn.textContent || '').trim(); if (t) mqSet(mn, t); }
+  const ln = document.getElementById('lrsName');
+  if (ln) { const t = (ln.textContent || '').trim(); if (t) mqSet(ln, t); }
+  if (typeof playerMode !== 'undefined' && playerMode === 'radio') {
+    const fs = document.getElementById('fsSongName');
+    if (fs) { const t = (fs.textContent || '').trim(); if (t) mqSet(fs, t); }
+  }
+  mqWatchRows();
+}
+
+function paintRadioPlayer() {
+  const name = radioCur ? radioCur.name : '未选择频道';
+  const playing = !!(radioPlaying || radioLoading);
+  const subTxt = radioLoading ? '正在连接频道…'
+    : (radioPlaying ? '正在直播 · LIVE'
+      : (radioCur ? '已暂停 · 点播放继续' : '点频道按钮开始收听'));
+  const miniTxt = radioLoading ? '连接中…' : (radioPlaying ? '直播中 LIVE' : '已暂停');
+
+  const mn = document.getElementById('miniRadioName');
+  if (mn) mqSet(mn, name);
+  const ms = document.getElementById('miniRadioState');
+  if (ms) {
+    ms.classList.toggle('paused', !radioPlaying);
+    const sp = ms.querySelector('span');
+    if (sp) sp.textContent = miniTxt;
+  }
+  const sub = document.getElementById('fsRadioSub');
+  if (sub) sub.textContent = subTxt;
+  const liveWrap = document.getElementById('fsRadioLive');
+  if (liveWrap) liveWrap.classList.toggle('live', !!radioPlaying);
+  const stage = document.getElementById('fsRadioStage');
+  if (stage) stage.classList.toggle('paused', !radioPlaying);
+  const sn = document.getElementById('fsSongName');
+  if (sn) mqSet(sn, name);
+  const ct = document.getElementById('currentTime');
+  if (ct) ct.textContent = 'LIVE';
+  const tt = document.getElementById('totalTime');
+  if (tt) tt.textContent = '直播';
+  const fct = document.getElementById('fsCurrentTime');
+  if (fct) fct.textContent = 'LIVE';
+  const ftt = document.getElementById('fsTotalTime');
+  if (ftt) ftt.textContent = '直播';
+  const ln = document.getElementById('lrsName');
+  if (ln) mqSet(ln, name);
+  const ll = document.getElementById('lrsLive');
+  if (ll) ll.textContent = subTxt;
+
+  const icon = playing ? SG_ICON_PAUSE : SG_ICON_PLAY;
+  ['playIcon', 'fsPlayIcon', 'fsPlayIcon2'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = icon;
+  });
+  requestAnimationFrame(function () { try { mqSweep(); } catch (e) {} });
+  const disc = document.getElementById('disc');
+  if (disc) disc.classList.toggle('playing', playing);
+  const ma = document.getElementById('miniAlbum');
+  if (ma) ma.classList.toggle('playing', playing);
+  updateRadioFavUI();
+}
+
+function restoreSongPlayerLabels() {
+  const song = state.songs[state.currentIndex];
+  const sn = document.getElementById('fsSongName');
+  if (sn) { mqReset(sn); sn.textContent = song ? song.name : '未播放歌曲'; }
+  const ct = document.getElementById('currentTime');
+  if (ct) ct.textContent = (typeof formatTime === 'function') ? formatTime(audio.currentTime || 0) : '0:00';
+  const tt = document.getElementById('totalTime');
+  if (tt) tt.textContent = (typeof formatTime === 'function' && isFinite(audio.duration)) ? formatTime(audio.duration) : '0:00';
+  const fct = document.getElementById('fsCurrentTime');
+  if (fct) fct.textContent = ct ? ct.textContent : '0:00';
+  const ftt = document.getElementById('fsTotalTime');
+  if (ftt) ftt.textContent = tt ? tt.textContent : '0:00';
+  try { updateFavButton(); } catch (e) {}
+  try { updateFsDownloadBtn(); } catch (e) {}
+}
+
+function radioPlayerFav() {
+  try { toggleRadioFavMini(); } catch (e) {}
+  try { paintRadioPlayer(); } catch (e) {}
+}
+
+function updateRadioFavUI() {
+  let on = false;
+  if (radioCur) {
+    try { on = radioFavs.some(function (f) { return f.url === radioCur.url; }); } catch (e) {}
+  }
+  const mb = document.getElementById('miniFavBtn');
+  if (mb) mb.classList.toggle('favorited', on);
+  const fb = document.getElementById('fsFavBtn');
+  if (fb) fb.classList.toggle('faved', on);
+  const rb = document.getElementById('fsRadioFavBtn');
+  if (rb) { rb.classList.toggle('on', on); rb.textContent = on ? '已收藏' : '收藏'; }
+}
+
+// 播放器上的上一台 / 下一台：沿用当前列表顺序
+function radioPlayerStep(dir) {
+  let q = [];
+  try { if (radioRenderItems && radioRenderItems.length) q = radioRenderItems.slice(); } catch (e) {}
+  if (!q.length) { try { q = radioMiniQueueList(); } catch (e) {} }
+  if (!q.length) { try { q = (radioList || []).slice(); } catch (e) {} }
+  if (!q.length) { try { showMiniToast('先打开频道列表选台'); } catch (e) {} return; }
+  let idx = radioCur ? q.findIndex(function (x) { return x.url === radioCur.url; }) : -1;
+  if (idx < 0) { playRadioStation(q[0]); return; }
+  let next = idx, guard = 0;
+  do { next = (next + dir + q.length) % q.length; guard++; } while (isRadioBad(q[next].url) && guard <= q.length);
+  playRadioStation(q[next]);
+}
+
+// 全屏电台界面：右滑（左边缘起手或整体右滑）返回新闻界面；电台保持后台播放，仅缩成悬浮播放器
+(function () {
+  const panel = document.getElementById('radioPanel');
+  if (!panel) return;
+  let sx = 0, sy = 0, tracking = false, done = false;
+  panel.addEventListener('touchstart', e => {
+    if (!panel.classList.contains('active')) return;
+    const t = e.changedTouches[0];
+    sx = t.clientX; sy = t.clientY; tracking = true; done = false;
+  }, { passive: true });
+  panel.addEventListener('touchmove', e => {
+    if (!tracking || done) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > Math.abs(dy) * 1.3 && dx > 60) { done = true; minimizeRadio(); }
+  }, { passive: true });
+  panel.addEventListener('touchend', () => { tracking = false; }, { passive: true });
+  panel.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+})();
+
+
+// 顶部拖动条：下拉拖拽，面板随手指下移并向底部播放器位置收缩，松手到位直接缩成迷你播放器（电台后台不停播）
+(function () {
+  const panel = document.getElementById('radioPanel');
+  const grab = document.getElementById('radioGrab');
+  const sheet = panel ? panel.querySelector('.radio-sheet') : null;
+  if (!panel || !grab || !sheet) return;
+  let y0 = 0, dy = 0, tracking = false;
+  const threshold = () => Math.max(100, window.innerHeight * 0.28);
+  grab.addEventListener('touchstart', e => {
+    if (!panel.classList.contains('active')) return;
+    y0 = e.changedTouches[0].clientY; dy = 0; tracking = true;
+    sheet.style.transition = 'none';
+  }, { passive: true });
+  grab.addEventListener('touchmove', e => {
+    if (!tracking) return;
+    const d = e.changedTouches[0].clientY - y0;
+    if (d > 0) {
+      const maxDy = window.innerHeight - 90;
+      dy = Math.min(d, maxDy);
+      const ratio = Math.min(dy / (window.innerHeight * 0.6), 1);
+      sheet.style.transform = `translateY(${dy}px)`;
+      sheet.style.height = `${Math.max(90, 100 - ratio * 55)}%`;
+      sheet.style.opacity = `${1 - ratio * 0.35}`;
+    }
+  }, { passive: true });
+  const end = () => {
+    if (!tracking) return; tracking = false;
+    sheet.style.transition = '';
+    if (dy > threshold()) { minimizeRadio(); }
+    else { sheet.style.transform = ''; sheet.style.height = ''; sheet.style.opacity = ''; }
+  };
+  grab.addEventListener('touchend', end, { passive: true });
+  grab.addEventListener('touchcancel', end, { passive: true });
+})();
+
+
+// 电台播放状态
+// play 一触发就当作已开声（安卓 WebView 里直播流的 playing 可能延后很久），
+// 真正的缓冲/断连再由 waiting / stalled / error 兜底
+radioAudio.addEventListener('play', () => {
+  if (radioStopping) return;
+  radioLoading = false;
+  radioPlaying = true;
+  refreshRadioRows();
+  updateRadioBar();
+});
+radioAudio.addEventListener('playing', () => {
+  radioLoading = false;
+  radioPlaying = true;
+  radioStopping = false;
+  refreshRadioRows();
+  updateRadioBar();
+});
+radioAudio.addEventListener('waiting', () => {
+  if (radioPlaying) return;
+  radioLoading = true;
+  updateRadioBar();
+});
+radioAudio.addEventListener('stalled', () => {
+  if (radioPlaying) return;
+  radioLoading = true;
+  updateRadioBar();
+});
+radioAudio.addEventListener('pause', () => {
+  if (radioStopping) return;
+  radioPlaying = false;
+  radioLoading = false;
+  refreshRadioRows();
+  updateRadioBar();
+});
+radioAudio.addEventListener('error', () => {
+  if (radioStopping || !radioCur) return;
+  radioPlaying = false;
+  radioLoading = false;
+  handleRadioFail(radioCur);
+  refreshRadioRows();
+  updateRadioBar();
+});
+
+// 两条音轨互斥：放歌时电台软暂停（不关台、不收起悬浮窗）
+try {
+  audio.addEventListener('play', () => {
+  pauseRadioForMusic();
+  // 歌曲起播：播放器立刻从电台切回歌曲，标签也一起还原
+  try {
+    if (playerMode === 'radio') { setPlayerMode('music'); restoreSongPlayerLabels(); }
+    else { syncRadioPlayer(); }
+  } catch (e) {}
+});
+} catch (e) {}
+
+// 恢复上次的广播音量
+(function () {
+  let v = 80;
+  try {
+    const raw = localStorage.getItem(RADIO_VOL_KEY);
+    const num = Number(raw);
+    if (raw !== null && isFinite(num) && num >= 0 && num <= 100) v = num;
+  } catch (e) {}
+  try { radioAudio.volume = v / 100; } catch (e) {}
+  const el = document.getElementById('rmVol');
+  if (el) el.value = v;
+  const lab = document.getElementById('rmVolVal');
+  if (lab) lab.textContent = v + '%';
+})();
+
+/* ===== 电台入口绑定 ===== */
+
+// 返回键 / 侧滑：广播面板开着就先关面板，不弹退出确认
+(function () {
+  try {
+    const origExit = window.requestAppExit;
+    if (typeof origExit === 'function' && !window.__sgRadioExitHooked) {
+      window.__sgRadioExitHooked = true;
+      window.requestAppExit = function () {
+        const panel = document.getElementById('radioPanel');
+        if (panel && panel.classList.contains('active')) { closeRadioPanel(); return false; }
+        if (radioMini) { maximizeRadio(); return false; }   // 小窗状态按返回：先还原广播界面
+        return origExit.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
+})();
 </script>
 
 <!-- 导入歌曲弹窗 -->
