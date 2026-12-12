@@ -183,14 +183,15 @@
 
   /* ========== 定位天气卡片 ========== */
   .loc-card{background:linear-gradient(135deg,#3a7bd5,#2e6be6);border-radius:var(--radius);padding:16px;color:#fff;margin-bottom:10px;box-shadow:var(--shadow);}
-  .loc-row1{display:flex;align-items:center;justify-content:space-between;}
-  .loc-city{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700;color:#fff;background:none;}
-  .loc-weather{font-size:13px;opacity:.9;text-align:right;cursor:pointer;}
-  .loc-weather:active{opacity:.75;}
-  .loc-temp-row{display:flex;align-items:center;gap:7px;justify-content:flex-end;}
-  .loc-icon{font-size:25px;line-height:1;}
+  .loc-row1{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .loc-city{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700;color:#fff;background:none;min-width:0;flex:1;}
+  .loc-city svg{flex-shrink:0;}
+  .loc-city-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .loc-weather-top{display:flex;align-items:center;gap:7px;flex-shrink:0;cursor:pointer;}
+  .loc-weather-top:active{opacity:.75;}
+  .loc-icon{font-size:24px;line-height:1;}
   .loc-temp{font-size:26px;font-weight:800;line-height:1.1;}
-  .loc-desc{font-size:12.5px;margin-top:3px;opacity:.92;}
+  .loc-desc{font-size:12.5px;margin-top:6px;opacity:.92;line-height:1.5;}
   .loc-actions{display:flex;gap:8px;margin-top:12px;}
   .loc-btn{flex:1;height:34px;border-radius:17px;background:rgba(255,255,255,.18);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;gap:5px;}
   .loc-links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
@@ -922,11 +923,11 @@
 <!-- 退出应用确认弹窗：电台在播时提示，确定后关闭电台并退出 -->
 <div class="exit-mask" id="exitMask">
   <div class="exit-dialog">
-    <h3>退出应用？</h3>
-    <p>正在播放的电台将随退出一并关闭。</p>
+    <h3>确定退出？</h3>
+    <p>退出后电台、定时轮播与后台请求将一并停止。</p>
     <div class="exit-actions">
       <button class="exit-cancel" id="exitCancel">取消</button>
-      <button class="exit-ok" id="exitOk">退出</button>
+      <button class="exit-ok" id="exitOk">确定</button>
     </div>
   </div>
 </div>
@@ -1118,6 +1119,8 @@ const SOURCES = {
   douyin:   {name:"抖音热点", color:"#000000", soft:"#f2f3f5", home:"https://www.douyin.com/",     search:kw=>`https://www.douyin.com/search/${encodeURIComponent(kw)}`},
   tieba:    {name:"百度贴吧", color:"#4e6ef2", soft:"#eceffe", home:"https://tieba.baidu.com/",  search:kw=>`https://tieba.baidu.com/f?kw=${encodeURIComponent(kw)}`},
   so360:    {name:"360热榜",  color:"#1A9FFF", soft:"#e6f5ff", home:"https://www.so.com/",       search:kw=>`https://www.so.com/s?q=${encodeURIComponent(kw)}`},
+  wynew:    {name:"网易新闻", color:"#e60012", soft:"#fdecec", home:"https://news.163.com/",  search:kw=>`https://so.163.com/search?keyword=${encodeURIComponent(kw)}`},
+  sougou:   {name:"搜狗热搜", color:"#fb6f2c", soft:"#fff0e6", home:"https://www.sogou.com/",  search:kw=>`https://www.sogou.com/web?query=${encodeURIComponent(kw)}`},
 
 };
 
@@ -1142,6 +1145,8 @@ const REAL_SOURCES = {
   douyin:   {endpoint:"douyin.php",      source:"douyin"},
   tieba:    {endpoint:"tieba.php",       source:"tieba"},
   so360:    {endpoint:"search.php",      source:"so360"},
+  wynew:    {endpoint:"wynew.php",       source:"wynew"},
+  sougou:   {endpoint:"sougou.php",      source:"sougou"},
 
 };
 
@@ -1150,7 +1155,7 @@ const CHANNEL_SOURCES = {
   recommend:    ["toutiao","qq","thepaper","baidu","cctv","douyin","so360","tieba","weibo","souhu","ithome","hkvideo","xjb","history"],
   domestic:     ["toutiao","qq","thepaper","xjb","baidu","cctv","so360","souhu","weibo","ithome"],
   international:["thepaper","qq","cctv","souhu","baidu","weibo"],
-  local:        ["thepaper","xjb","souhu","baidu","toutiao","qq","tieba","ithome","weibo","cctv","so360","douyin"],
+  local:        ["thepaper","xjb","souhu","baidu","toutiao","qq","tieba","ithome","weibo","cctv","so360","douyin","wynew","sougou"],
 };
 
 // 分类 → 聚合源映射
@@ -1382,6 +1387,7 @@ function openLink(url){
 const apiCache = new Map();
 const CACHE_TTL = 60*1000;
 const REQ_TIMEOUT = 3000;
+const appAbortControllers = new Set();
 
 function normalizeApi(json){
   if(!json || typeof json!=="object") return [];
@@ -1407,6 +1413,7 @@ function normalizeApi(json){
 
 async function fetchOnce(url, source){
   const ctrl = new AbortController();
+  appAbortControllers.add(ctrl);
   const timer = setTimeout(()=>ctrl.abort(), REQ_TIMEOUT);
   try{
     const res = await fetch(url, {signal:ctrl.signal, headers:{"Accept":"application/json"}});
@@ -1417,11 +1424,18 @@ async function fetchOnce(url, source){
     let json;
     try{ json = JSON.parse(text); }catch(e){ return null; }
     const upd=json.update_time||"";
-    const items = normalizeApi(json).map(it=>({...it, source, time:it.time||upd}));
+    let items = normalizeApi(json).map(it=>({...it, source, time:it.time||upd}));
+    // 纠偏：接口侧存在标题与链接串号（同一 URL 被多条不同标题复用），这类链接不可靠，
+    // 置空后交由详情兜底按标题站内搜索，避免点标题 A 却打开标题 B 的内容
+    const urlCount = new Map();
+    items.forEach(it=>{ if(it.url) urlCount.set(it.url,(urlCount.get(it.url)||0)+1); });
+    items.forEach(it=>{ if(it.url && urlCount.get(it.url)>1) it.url=""; });
     return items.length ? items : null;
   }catch(e){
     clearTimeout(timer);
     return null;
+  }finally{
+    appAbortControllers.delete(ctrl);
   }
 }
 
@@ -1581,15 +1595,17 @@ async function renderChannel(key, force=false){
   }
   const rawItems = keys.length ? await fetchMixed(keys, force) : [];
   const topic=CHANNEL_TOPIC[key];
-  const liveItems = topic ? filterByTopic(rawItems, topic) : rawItems;
+  let liveItems = topic ? filterByTopic(rawItems, topic) : rawItems;
+  // 本地频道：按 区县/乡镇 → 市 → 省 层级命中前置，综合资讯在后
+  if(key==="local"){ liveItems=localOrdered(liveItems); }
   if(liveItems.length){
     state.live[key]=true;
     const seenSet=force ? (state.seen[key]=new Set()) : (state.seen[key]||new Set());
     trimSeen(seenSet,40);
     const fresh=liveItems.filter(it=>!seenSet.has(it.title));
     const repeat=liveItems.filter(it=>seenSet.has(it.title));
-    // 视频 / 图片 / 文字无规则随机混搭，不按类型或本地分组
-    const all=shuffle([...fresh,...repeat]);
+    // 本地频道保留层级置顶顺序；其余频道视频/图文随机混搭
+    const all = key==="local" ? [...fresh,...repeat] : shuffle([...fresh,...repeat]);
     const allCards=all.map((it,i)=>normalizeCard(it,i));
     const first=allCards.slice(0,BATCH);
     state.pool[key]={hit:allCards.slice(BATCH), rest:[]};
@@ -1626,10 +1642,11 @@ async function refillChannel(key){
   const raw=await fetchMixed(keys,true);
   const topic=CHANNEL_TOPIC[key];
   let live=topic?filterByTopic(raw,topic):raw;
-  if(key==="local"){ const {hit,rest}=splitLocal(live); live=[...hit,...rest]; }
+  if(key==="local"){ live=localOrdered(live); }
   const seenSet=state.seen[key]||new Set();
   const fresh=live.filter(it=>!seenSet.has(it.title));
-  const cards=shuffle(fresh).map((it,i)=>normalizeCard(it,i));
+  const ordered = key==="local" ? fresh : shuffle(fresh);
+  const cards=ordered.map((it,i)=>normalizeCard(it,i));
   fresh.forEach(it=>seenSet.add(it.title));
   state.seen[key]=seenSet;
   if(!cards.length) return 0;
@@ -1675,7 +1692,7 @@ function localFeedHTML(key){
 const HOT_CITIES=["北京","上海","广州","深圳","杭州","六安","成都","武汉","西安","南京","重庆","长沙"];
 
 const CITY_ALIASES = {
-  "六安":["金安","裕安","叶集","霍邱","舒城","金寨","霍山"],
+  "六安":["金安","裕安","叶集","霍邱","舒城","金寨","霍山","梅山","桃溪","南溪","双河","晓天","毛坦厂","青山"],
   "北京":["东城","西城","朝阳","海淀","丰台","通州"],
   "上海":["浦东","黄浦","静安","徐汇","长宁","闵行"],
   "广州":["越秀","天河","海珠","番禺","白云"],
@@ -1687,10 +1704,17 @@ const CITY_ALIASES = {
 const PROVINCE_BY_CITY = {
   "六安":"安徽","合肥":"安徽","芜湖":"安徽","蚌埠":"安徽","淮南":"安徽","马鞍山":"安徽","淮北":"安徽","铜陵":"安徽","安庆":"安徽","黄山":"安徽","滁州":"安徽","阜阳":"安徽","宿州":"安徽","亳州":"安徽","池州":"安徽","宣城":"安徽",
   "北京":"北京","上海":"上海","天津":"天津","重庆":"重庆",
-  "广州":"广东","深圳":"广东","珠海":"广东","佛山":"广东","东莞":"广东","中山":"广东","惠州":"广东",
-  "杭州":"浙江","宁波":"浙江","温州":"浙江","嘉兴":"浙江","绍兴":"浙江",
-  "南京":"江苏","苏州":"江苏","无锡":"江苏","常州":"江苏","南通":"江苏",
-  "成都":"四川","武汉":"湖北","西安":"陕西","长沙":"湖南","郑州":"河南","济南":"山东","青岛":"山东","福州":"福建","厦门":"福建","昆明":"云南","贵阳":"贵州","南昌":"江西","太原":"山西","石家庄":"河北","哈尔滨":"黑龙江","长春":"吉林","沈阳":"辽宁","兰州":"甘肃","南宁":"广西","海口":"海南","乌鲁木齐":"新疆","拉萨":"西藏","呼和浩特":"内蒙古","银川":"宁夏","西宁":"青海"
+  "广州":"广东","深圳":"广东","珠海":"广东","佛山":"广东","东莞":"广东","中山":"广东","惠州":"广东","汕头":"广东","湛江":"广东","江门":"广东","肇庆":"广东",
+  "杭州":"浙江","宁波":"浙江","温州":"浙江","嘉兴":"浙江","绍兴":"浙江","金华":"浙江","台州":"浙江","湖州":"浙江","丽水":"浙江","衢州":"浙江","舟山":"浙江",
+  "南京":"江苏","苏州":"江苏","无锡":"江苏","常州":"江苏","南通":"江苏","徐州":"江苏","扬州":"江苏","盐城":"江苏","镇江":"江苏","泰州":"江苏","淮安":"江苏","连云港":"江苏","宿迁":"江苏",
+  "成都":"四川","绵阳":"四川","德阳":"四川","南充":"四川","宜宾":"四川","泸州":"四川","乐山":"四川",
+  "武汉":"湖北","宜昌":"湖北","襄阳":"湖北","荆州":"湖北","黄冈":"湖北","十堰":"湖北","孝感":"湖北",
+  "西安":"陕西","宝鸡":"陕西","咸阳":"陕西","渭南":"陕西","汉中":"陕西",
+  "长沙":"湖南","株洲":"湖南","湘潭":"湖南","衡阳":"湖南","岳阳":"湖南","常德":"湖南","郴州":"湖南",
+  "郑州":"河南","洛阳":"河南","开封":"河南","南阳":"河南","许昌":"河南","新乡":"河南","商丘":"河南",
+  "济南":"山东","青岛":"山东","烟台":"山东","潍坊":"山东","临沂":"山东","淄博":"山东","济宁":"山东",
+  "福州":"福建","厦门":"福建","泉州":"福建","漳州":"福建","莆田":"福建",
+  "昆明":"云南","贵阳":"贵州","南昌":"江西","太原":"山西","石家庄":"河北","哈尔滨":"黑龙江","长春":"吉林","沈阳":"辽宁","兰州":"甘肃","南宁":"广西","海口":"海南","乌鲁木齐":"新疆","拉萨":"西藏","呼和浩特":"内蒙古","银川":"宁夏","西宁":"青海"
 };
 // 区县 → 所属城市
 const DISTRICT_CITY = {
@@ -1702,21 +1726,34 @@ const DISTRICT_CITY = {
   "锦江":"成都","武侯":"成都","青羊":"成都","成华":"成都","高新":"成都"
 };
 
-function splitLocal(items){
+// 本地新闻分级：fine(区县/乡镇别名) → city(城市) → province(省) → rest(综合资讯)
+function splitLocalGroups(items){
   const raw=(state.location.city||"").trim();
-  if(!raw) return {hit:[], rest:items};
+  if(!raw) return {fine:[],city:[],province:[],rest:items};
   const base=raw.replace(/市$|区$|县$|省$/g,"");
   const aliases=CITY_ALIASES[base]||[];
   const cityKey=DISTRICT_CITY[base]||base;
   const province=PROVINCE_BY_CITY[cityKey]||PROVINCE_BY_CITY[base]||"";
-  const words=[base,...aliases,cityKey,province].filter(Boolean);
-  const match=it=>{
+  const has=(it,words)=>{
     const text=(it.title||"")+" "+(it.summary||"");
     return words.some(w=>w && text.includes(w));
   };
-  const hit=items.filter(match);
-  const rest=items.filter(it=>!match(it));
-  return {hit, rest};
+  const fine=[],city=[],prov=[],rest=[];
+  items.forEach(it=>{
+    if(has(it,aliases)) fine.push(it);
+    else if(has(it,[base,cityKey])) city.push(it);
+    else if(province && has(it,[province])) prov.push(it);
+    else rest.push(it);
+  });
+  return {fine,city,province:prov,rest};
+}
+function splitLocal(items){
+  const g=splitLocalGroups(items);
+  return {hit:[...g.fine,...g.city,...g.province], rest:g.rest};
+}
+function localOrdered(items){
+  const g=splitLocalGroups(items);
+  return [...g.fine,...g.city,...g.province,...g.rest];
 }
 
 /* ---------- 公历转农历（1900-2099） ---------- */
@@ -1900,11 +1937,15 @@ async function fetchWeatherByUrl(url){
     const cityName=area&&area.areaName&&area.areaName[0]&&area.areaName[0].value;
     const zhDesc=(c.lang_zh&&c.lang_zh[0]&&c.lang_zh[0].value)||(c.weatherDesc&&c.weatherDesc[0]&&c.weatherDesc[0].value)||"";
     const desc=zhDesc.trim();
+    const windKmph=c.windspeedKmph!=null?Number(c.windspeedKmph):null;
+    const wdDeg=c.winddirDegree!=null?Number(c.winddirDegree):null;
     return {
       temp:c.temp_C,
+      feels:c.FeelsLikeC!=null?Number(c.FeelsLikeC):null,
       desc:desc,
       icon:weatherIcon(c.weatherCode, desc),
-      humidity:c.humidity, wind:c.windspeedKmph,
+      humidity:c.humidity, wind:windKmph,
+      windDir:windDirName(wdDeg), windForce:windForce(windKmph),
       city:cityName||"",
     };
   }catch(e){ return null; }
@@ -1971,10 +2012,25 @@ async function reverseCityName(lat,lon){
   }catch(e){}
   return "";
 }
+function windDirName(deg){
+  const d=Number(deg);
+  if(isNaN(d)) return "";
+  const dirs=["北风","东北风","东风","东南风","南风","西南风","西风","西北风"];
+  return dirs[Math.round(d/45)%8];
+}
+function windForce(kmh){
+  const v=Number(kmh);
+  if(isNaN(v)) return "";
+  if(v<1) return "0级";
+  if(v<=11) return "1级"; if(v<=19) return "2级"; if(v<=28) return "3级";
+  if(v<=38) return "4级"; if(v<=49) return "5级"; if(v<=61) return "6级";
+  if(v<=74) return "7级"; if(v<=88) return "8级"; if(v<=102) return "9级";
+  if(v<=117) return "10级"; return "11级";
+}
 async function fetchWeatherOpenMeteo(lat,lon){
   const ctrl=new AbortController();
   const t=setTimeout(()=>ctrl.abort(),5000);
-  const res=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`,{signal:ctrl.signal});
+  const res=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m&timezone=auto`,{signal:ctrl.signal});
   clearTimeout(t);
   if(!res.ok) return null;
   const j=await res.json();
@@ -1982,11 +2038,16 @@ async function fetchWeatherOpenMeteo(lat,lon){
   if(!cur||cur.temperature_2m==null) return null;
   const code=cur.weather_code;
   const city=await reverseCityName(lat,lon);
+  const windKmh=cur.wind_speed_10m!=null?Math.round(cur.wind_speed_10m):null;
   return {
     temp:Math.round(cur.temperature_2m),
+    feels:cur.apparent_temperature!=null?Math.round(cur.apparent_temperature):null,
     desc:wmoDesc(code),
     icon:wmoIcon(code),
-    humidity:null, wind:null,
+    humidity:cur.relative_humidity_2m!=null?cur.relative_humidity_2m:null,
+    wind:windKmh,
+    windDir:windDirName(cur.wind_direction_10m),
+    windForce:windForce(windKmh),
     city:city||"当前位置",
   };
 }
@@ -2061,13 +2122,25 @@ function closeWeatherMask(){ document.getElementById("weatherMask").classList.re
 function locPanelHTML(){
   const loc=state.location;
   const w=loc.weather;
-  let right;
+  let top, desc;
   if(loc.status==="locating"||loc.status==="loading"){
-    right=`<div class="loc-temp">…</div><div class="loc-desc">正在定位天气…</div>`;
+    top=`<div class="loc-temp">…</div>`;
+    desc="正在定位天气…";
   } else if(w){
-    right=`<div class="loc-temp-row"><span class="loc-icon">${w.icon}</span><span class="loc-temp">${w.temp}°</span></div><div class="loc-desc">${w.desc} · 湿度${w.humidity}% · 风${w.wind}km/h</div>`;
+    const meta=[];
+    if(w.humidity!=null&&w.humidity!=="") meta.push(`湿度 ${w.humidity}%`);
+    const windParts=[];
+    if(w.windDir) windParts.push(w.windDir);
+    if(w.windForce) windParts.push(w.windForce);
+    else if(w.wind!=null&&w.wind!=="") windParts.push(`${w.wind}km/h`);
+    if(windParts.length) meta.push(windParts.join(" · "));
+    const feels=(w.feels!=null&&w.feels!=="")?` · 体感 ${w.feels}°`:``;
+    const metaTxt=meta.length?` · ${meta.join(" · ")}`:"";
+    top=`<span class="loc-icon">${w.icon||""}</span><span class="loc-temp">${w.temp}°</span>`;
+    desc=`${esc(w.desc||"天气")}${feels}${metaTxt}`;
   } else {
-    right=`<div class="loc-temp">--</div><div class="loc-desc">天气暂不可用</div>`;
+    top=`<div class="loc-temp">--</div>`;
+    desc="天气暂不可用";
   }
   const cityName=loc.city||"未定位";
   const links = loc.city ? [
@@ -2075,16 +2148,18 @@ function locPanelHTML(){
     {n:"腾讯本地",u:SOURCES.qq.search(loc.city)},
     {n:"百度本地",u:SOURCES.baidu.search(loc.city)},
     {n:"微博本地",u:SOURCES.weibo.search(loc.city)},
+    {n:"搜狗本地",u:`https://www.sogou.com/web?query=${encodeURIComponent(loc.city+" 新闻")}`},
   ].map(l=>`<a class="loc-link" href="${l.u}" target="_blank" rel="noopener">${l.n}·${loc.city}</a>`).join("") : "";
   return `
   <div class="loc-card">
     <div class="loc-row1">
       <button class="loc-city" id="locCityBtn">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 14s-4.5-4.1-4.5-7.2A4.5 4.5 0 1 1 12.5 6.8C12.5 9.9 8 14 8 14Z" stroke="#fff" stroke-width="1.3"/><circle cx="8" cy="6.5" r="1.6" stroke="#fff" stroke-width="1.3"/></svg>
-        ${cityName}
+        <span class="loc-city-name">${cityName}</span>
       </button>
-      <div class="loc-weather" id="locWeatherBtn" role="button" title="查看多日预报">${right}</div>
+      <div class="loc-weather-top" id="locWeatherBtn" role="button" title="查看多日预报">${top}</div>
     </div>
+    <div class="loc-desc">${desc}</div>
     <div class="loc-actions">
       <button class="loc-btn" id="locateBtn">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v2M8 12v2M2 8h2M12 8h2M4.6 4.6l1.4 1.4M10 10l1.4 1.4M11.4 4.6 10 6M6 10l-1.4 1.4" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="8" r="2.2" stroke="#fff" stroke-width="1.3"/></svg>
@@ -2632,7 +2707,7 @@ sourceMenu.addEventListener("click",e=>{
 document.addEventListener("click",e=>{
   if(!srcDrop.contains(e.target)) sourceMenu.hidden=true;
 });
-setInterval(()=>{
+const placeholderTimer=setInterval(()=>{
   if(document.activeElement===searchInput) return;
   wordIdx=(wordIdx+1)%REC_WORDS.length;
   searchInput.placeholder=REC_WORDS[wordIdx];
@@ -2797,8 +2872,8 @@ window.addEventListener("popstate",()=>{
   if(rp && rp.classList.contains("active")){ closeRadioPanel(); return; }
   if(document.getElementById("webviewLayer").classList.contains("active")){ closeExternal(); return; }
   if(["detail","sub","mine","fav","history"].includes(state.view)){ goBack(); return; }
-  // 根视图触发退出：电台在播则先弹确认，确定后关闭电台再退出
-  if(!appExiting && radioActiveState()) showExitConfirm();
+  // 根视图触发退出：一律先弹退出确认，确定后停止后台任务再退出
+  if(!appExiting) showExitConfirm();
 });
 
 document.getElementById("detailOrig").addEventListener("click",()=>{
@@ -2977,6 +3052,7 @@ bindWeatherMask();
 bindCalendarMask();
 renderBoards(); renderCats();
 state.items["domestic"]=[]; state.items["international"]=[]; state.items["local"]=[];
+// 有外链/详情返回留下的会话快照时，恢复到原列表位置；真正冷启动（无快照）默认进入推荐首页
 restoreSession();
 startTicker();
 // 启动自动定位：首次进入即按坐标获取天气，失败不阻塞主流程
@@ -4093,10 +4169,26 @@ function hideExitConfirm(){
   const m=document.getElementById('exitMask'); if(m) m.classList.remove('active');
 }
 let appExiting = false;
-function doAppExit(){
+// 退出前停止 APP 内所有后台运行：电台/音频、定时与轮播、在途请求、电台悬浮定时器
+function stopAllBackgroundTasks(){
   appExiting = true;
+  // 1. 关闭电台与悬浮播放器，暂停并卸载音频
   closeRadioBeforeExit();
+  // 2. 清理电台空闲/音量自动收起定时器
+  try{ clearRadioIdle(); clearRadioVolTimer(); }catch(e){}
+  // 3. 停止顶部轮播与搜索占位词轮播
+  try{ if(tickerTimer){ clearInterval(tickerTimer); tickerTimer=null; } }catch(e){}
+  try{ if(typeof placeholderTimer!=="undefined" && placeholderTimer){ clearInterval(placeholderTimer); } }catch(e){}
+  // 4. 中断所有在途新闻/接口请求
+  try{ appAbortControllers.forEach(c=>{ try{ c.abort(); }catch(e){} }); appAbortControllers.clear(); }catch(e){}
+  // 5. 卸载内嵌外链帧，避免退出后仍加载
+  try{ const f=document.getElementById('webviewFrame'); if(f){ f.src="about:blank"; } }catch(e){}
+}
+function doAppExit(){
+  stopAllBackgroundTasks();
   hideExitConfirm();
+  // 退出时清除会话快照，下次冷启动默认回到推荐首页，不恢复上次外链位置
+  try{ clearSession(); }catch(e){}
   try{ history.back(); }catch(e){}
   try{ window.close(); }catch(e){}
 }
@@ -4234,17 +4326,27 @@ try {
 /* ===== 电台入口绑定 ===== */
 document.getElementById("radioEntry").addEventListener("click",function(){ openRadioPanel(); });
 
-/* ===== 欢迎启动页：3 秒自动进入，点击可跳过 ===== */
+/* ===== 欢迎启动页：首次 3 秒自动进入，点击可跳过；之后再次打开直接跳过 ===== */
 (function () {
   const splash = document.getElementById("welcomeSplash");
   if (!splash) return;
+  const LAUNCH_KEY = "guanwen_launched";
   let gone = false;
+  const markLaunched = () => { try{ localStorage.setItem(LAUNCH_KEY,"1"); }catch(e){} };
   const close = () => {
     if (gone) return;
     gone = true;
+    markLaunched();
     splash.classList.add("hide");
     setTimeout(() => { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 500);
   };
+  // 非首次启动（退出 APP 后再进入、从微博/360 等子页面返回后再进入）：直接跳过欢迎页
+  let launched = false;
+  try{ launched = localStorage.getItem(LAUNCH_KEY)==="1"; }catch(e){}
+  if(launched){
+    if(splash.parentNode) splash.parentNode.removeChild(splash);
+    return;
+  }
   const timer = setTimeout(close, 3000);
   splash.addEventListener("click", () => { clearTimeout(timer); close(); });
 })();
